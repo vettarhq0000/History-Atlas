@@ -4,25 +4,25 @@ on:
   workflow_dispatch:
     inputs:
       country:
-        description: '생성할 국가 코드 (kr 추천 테스트 / all = 전체 4개국 / kr,jp)'
+        description: '대상 국가 코드 (kr 먼저 테스트 추천 / all = 4개국 전체 / kr,jp)'
         required: false
         default: 'kr'
       max_images:
-        description: '1회 실행 최대 생성 장수 (flux-1-dev는 무료 한도 고려해 24~32장 권장)'
+        description: '1회 실행 최대 처리 장수 (기본 100장, 위키미디어 사료 컷은 무료 무제한)'
         required: false
-        default: '28'
+        default: '100'
       force_regenerate:
-        description: '기존 구버전(schnell) 이미지를 고증 버전으로 덮어쓰기 (재생성 시 true)'
+        description: '기존 고증 오류 이미지를 전부 새로 교체 (true 권장)'
         required: false
         default: 'true'
       include_today:
-        description: '오늘의 역사(data/today.json) 이미지도 함께 고증 재생성 (true / false)'
+        description: '오늘의 역사(data/today.json)도 함께 교체 (true / false)'
         required: false
         default: 'true'
-      cf_model:
-        description: '우선 Cloudflare 모델 (@cf/black-forest-labs/flux-1-dev 또는 @cf/leonardo/lucid-origin)'
+      archive_only:
+        description: 'true = AI 없이 모든 컷을 100% 위키미디어 실제 사료로만 채우기 / false = 사료+AI검수 하이브리드'
         required: false
-        default: '@cf/black-forest-labs/flux-1-dev'
+        default: 'false'
 
 permissions:
   contents: write
@@ -30,7 +30,7 @@ permissions:
 jobs:
   generate-images:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
@@ -44,7 +44,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Generate Historically Accurate AI Images
+      - name: Build Historically Verified Images (Wikimedia Archival + Vision QA)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
@@ -53,14 +53,15 @@ jobs:
           MAX_IMAGES: ${{ github.event.inputs.max_images }}
           INCLUDE_TODAY: ${{ github.event.inputs.include_today }}
           FORCE_REGENERATE: ${{ github.event.inputs.force_regenerate }}
-          CF_IMAGE_MODEL: ${{ github.event.inputs.cf_model }}
-          ENHANCE_WITH_GEMINI: 'true'
+          ARCHIVE_ONLY_MODE: ${{ github.event.inputs.archive_only }}
+          VISION_QA_ENABLED: 'true'
+          CF_IMAGE_MODEL: '@cf/black-forest-labs/flux-1-dev'
         run: python scripts/generate_country_images.py
 
-      - name: Commit and push generated images & JSON
+      - name: Commit and push verified images & JSON
         run: |
           git config user.name "HistoryAtlas Bot"
           git config user.email "bot@history-atlas.local"
           git add data/ assets/cards/
-          git diff --staged --quiet || git commit -m "chore: upgrade card news images with FLUX.1-dev & Gemini historical prompts"
+          git diff --staged --quiet || git commit -m "fix: replace images with verified Wikimedia archives & Gemini Vision QA"
           git push
