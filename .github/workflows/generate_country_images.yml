@@ -1,0 +1,59 @@
+name: Generate Country CardNews AI Images
+
+on:
+  workflow_dispatch:
+    inputs:
+      country:
+        description: '생성할 국가 코드 (all = 전체 4개국, 또는 kr / jp / fr / eg / kr,jp)'
+        required: false
+        default: 'all'
+      max_images:
+        description: '1회 실행 최대 생성 장수 (기본 100장, 무료 한도 도달 시 안전 저장 후 종료)'
+        required: false
+        default: '100'
+      include_today:
+        description: '오늘의 역사(data/today.json) 빈 이미지도 함께 채우기 (true / false)'
+        required: false
+        default: 'true'
+      force_regenerate:
+        description: '이미 생성된 이미지도 덮어써서 새로 생성할지 여부 (false 권장)'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: write
+
+jobs:
+  generate-images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate AI Images for Country CardNews
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          COUNTRY_FILTER: ${{ github.event.inputs.country }}
+          MAX_IMAGES: ${{ github.event.inputs.max_images }}
+          INCLUDE_TODAY: ${{ github.event.inputs.include_today }}
+          FORCE_REGENERATE: ${{ github.event.inputs.force_regenerate }}
+        run: python scripts/generate_country_images.py
+
+      - name: Commit and push generated images & JSON
+        run: |
+          git config user.name "HistoryAtlas Bot"
+          git config user.email "bot@history-atlas.local"
+          git add data/ assets/cards/
+          git diff --staged --quiet || git commit -m "chore: generate AI images for country card news"
+          git push
