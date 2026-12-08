@@ -1,28 +1,28 @@
-name: Generate Country CardNews AI Images
+name: Generate Country CardNews Archival Images
 
 on:
   workflow_dispatch:
     inputs:
       country:
-        description: '대상 국가 코드 (기본값 all = 현재 모든 나라 + 향후 추가 국가 전체 한 번에 적용)'
+        description: '대상 국가 코드 (기본값 all = kr 우선 시작 -> 전 국가 일괄 적용 / kr만 바로 돌리려면 kr 입력)'
         required: false
         default: 'all'
       max_images:
-        description: '1회 실행 최대 장수 (0 = 무제한, 모든 국가를 1회 실행으로 끝까지 완료)'
+        description: '1회 실행 최대 장수 (0 = 무제한, 전 국가 한 번에 완료)'
         required: false
         default: '0'
       force_regenerate:
-        description: '기존 이미지를 전부 고증 검증 버전으로 교체 (true = 전체 교체 / false = 빈 칸만 채우기)'
+        description: '기존 AI 이미지를 전부 삭제 후 위키미디어 사료로 교체 (true 권장)'
         required: false
         default: 'true'
       include_today:
-        description: '오늘의 역사(data/today.json)도 함께 교체 (true / false)'
+        description: '오늘의 역사(data/today.json)도 함께 위키미디어 사료로 교체 (true / false)'
         required: false
         default: 'true'
-      archive_only:
-        description: 'true = 100% 위키미디어 실제 사료만 사용 / false = 사료 우선 + AI 일러스트 Vision 검수 하이브리드'
+      min_score:
+        description: 'Gemini Vision 설명 일치도 기준 점수 (기본 7점)'
         required: false
-        default: 'false'
+        default: '7'
 
 permissions:
   contents: write
@@ -44,24 +44,28 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Build Historically Verified Images for ALL Countries
+      - name: Verify script version (No AI / 100% Wikimedia)
+        run: |
+          if grep -q "api.cloudflare.com" scripts/generate_country_images.py; then
+            echo "[ERROR] scripts/generate_country_images.py 가 아직 구버전(Cloudflare AI) 파일입니다! 최신 파일로 덮어쓰기 해주세요."
+            exit 1
+          fi
+          echo "[OK] 100% 위키미디어 정밀 고증 스크립트 확인 완료"
+
+      - name: Match Verified Wikimedia Archival Photos (KR First -> All Countries)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
-          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           COUNTRY_FILTER: ${{ github.event.inputs.country }}
           MAX_IMAGES: ${{ github.event.inputs.max_images }}
           INCLUDE_TODAY: ${{ github.event.inputs.include_today }}
           FORCE_REGENERATE: ${{ github.event.inputs.force_regenerate }}
-          ARCHIVE_ONLY_MODE: ${{ github.event.inputs.archive_only }}
-          VISION_QA_ENABLED: 'true'
-          CF_IMAGE_MODEL: '@cf/black-forest-labs/flux-1-dev'
+          STRICT_MIN_SCORE: ${{ github.event.inputs.min_score }}
         run: python scripts/generate_country_images.py
 
-      - name: Commit and push verified images & JSON
+      - name: Commit and push verified archival images & JSON
         run: |
           git config user.name "HistoryAtlas Bot"
           git config user.email "bot@history-atlas.local"
-          git add data/ assets/cards/
-          git diff --staged --quiet || git commit -m "fix: apply verified Wikimedia archives & Vision QA to all countries"
+          git add -A data/ assets/cards/
+          git diff --staged --quiet || git commit -m "fix: purge old AI images and apply Wikimedia archives (KR first)"
           git push
