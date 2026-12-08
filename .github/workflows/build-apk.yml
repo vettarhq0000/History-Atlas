@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       live_url:
-        description: '실시간 연동할 GitHub Pages URL (비워두면 현재 레포 GitHub Pages 주소 자동 연결)'
+        description: '실시간 연동할 웹 URL (비워두면 현재 레포 GitHub Pages 주소 자동 연결)'
         required: false
         default: ''
       offline_only:
@@ -44,7 +44,7 @@ jobs:
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager --install "platforms;android-34" "build-tools;34.0.0" "platform-tools"
 
-          # GitHub Pages 실시간 URL 자동 계산
+          # GitHub Pages 실시간 URL 자동 계산 (CNAME 커스텀 도메인 우선 지원)
           OWNER="${GITHUB_REPOSITORY_OWNER}"
           REPO="${GITHUB_REPOSITORY#*/}"
           OWNER_LOWER="$(echo "$OWNER" | tr '[:upper:]' '[:lower:]')"
@@ -52,6 +52,9 @@ jobs:
 
           if [ -n "$INPUT_LIVE_URL" ]; then
             LIVE_URL="$INPUT_LIVE_URL"
+          elif [ -f CNAME ] && [ -s CNAME ]; then
+            CUSTOM_DOMAIN="$(tr -d '[:space:]' < CNAME)"
+            LIVE_URL="https://${CUSTOM_DOMAIN}/"
           elif [ "$REPO_LOWER" = "${OWNER_LOWER}.github.io" ]; then
             LIVE_URL="https://${OWNER_LOWER}.github.io/"
           else
@@ -117,8 +120,8 @@ jobs:
                   applicationId "dev.historyatlas.app"
                   minSdk 24
                   targetSdk 34
-                  versionCode 1
-                  versionName "1.0"
+                  versionCode 2
+                  versionName "1.1"
               }
               buildTypes {
                   release {
@@ -204,8 +207,11 @@ jobs:
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
+          import android.widget.Toast;
           import androidx.appcompat.app.AppCompatActivity;
           import androidx.webkit.WebViewAssetLoader;
+          import java.util.HashMap;
+          import java.util.Map;
 
           public class MainActivity extends AppCompatActivity {
               private static final String LOCAL_HOST = "appassets.androidplatform.net";
@@ -215,14 +221,16 @@ jobs:
               private WebViewAssetLoader assetLoader;
               private String liveUrl;
               private String liveHost;
+              private boolean offlineOnly = false;
               private boolean usingLocalFallback = false;
+              private boolean hasPausedOnce = false;
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
 
                   liveUrl = getString(R.string.live_url).trim();
-                  boolean offlineOnly = "true".equalsIgnoreCase(getString(R.string.offline_only).trim());
+                  offlineOnly = "true".equalsIgnoreCase(getString(R.string.offline_only).trim());
                   Uri parsedLive = Uri.parse(liveUrl);
                   liveHost = parsedLive.getHost() != null ? parsedLive.getHost() : "";
 
@@ -242,10 +250,8 @@ jobs:
                   s.setUseWideViewPort(true);
                   s.setAllowFileAccess(true);
                   s.setMediaPlaybackRequiresUserGesture(false);
-                  s.setCacheMode(WebSettings.LOAD_DEFAULT);
-
-                  // 앱 실행 시 이전 HTML 캐시를 비워 GitHub Pages 최신 수정사항을 실시간 반영
-                  webView.clearCache(true);
+                  // 캐시를 완전히 무시하고 항상 최신 GitHub Pages를 불러옴
+                  s.setCacheMode(WebSettings.LOAD_NO_CACHE);
 
                   webView.setWebChromeClient(new WebChromeClient());
                   webView.setWebViewClient(new WebViewClient() {
@@ -273,8 +279,9 @@ jobs:
                       public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                           super.onReceivedError(view, request, error);
                           if (request != null && request.isForMainFrame() && !usingLocalFallback) {
-                              usingLocalFallback = true;
-                              view.post(() -> view.loadUrl(LOCAL_URL));
+                              String reason = error != null && error.getDescription() != null
+                                  ? error.getDescription().toString() : "network error";
+                              fallbackToLocal("연결 실패(" + reason + "): " + liveUrl);
                           }
                       }
 
@@ -284,20 +291,47 @@ jobs:
                           if (request != null && request.isForMainFrame()
                               && errorResponse != null && errorResponse.getStatusCode() >= 400
                               && !usingLocalFallback) {
-                              usingLocalFallback = true;
-                              view.post(() -> view.loadUrl(LOCAL_URL));
+                              fallbackToLocal("HTTP " + errorResponse.getStatusCode() + ": " + liveUrl);
                           }
                       }
                   });
 
                   setContentView(webView);
+                  loadFreshLiveOrLocal();
+              }
 
+              private String buildFreshLiveUrl() {
+                  String sep = liveUrl.contains("?") ? "&" : "?";
+                  return liveUrl + sep + "v=" + System.currentTimeMillis();
+              }
+
+              private void loadFreshLiveOrLocal() {
+                  if (webView == null) return;
+                  webView.clearCache(true);
                   if (offlineOnly || liveUrl.isEmpty() || !liveUrl.startsWith("https://")) {
                       usingLocalFallback = true;
                       webView.loadUrl(LOCAL_URL);
                   } else {
-                      webView.loadUrl(liveUrl);
+                      usingLocalFallback = false;
+                      Map<String, String> headers = new HashMap<>();
+                      headers.put("Cache-Control", "no-cache, no-store, must-revalidate");
+                      headers.put("Pragma", "no-cache");
+                      webView.loadUrl(buildFreshLiveUrl(), headers);
                   }
+              }
+
+              private void fallbackToLocal(String detail) {
+                  usingLocalFallback = true;
+                  runOnUiThread(() -> {
+                      Toast.makeText(
+                          MainActivity.this,
+                          "오프라인 내장본 표시 중 (" + detail + ")",
+                          Toast.LENGTH_LONG
+                      ).show();
+                      if (webView != null) {
+                          webView.loadUrl(LOCAL_URL);
+                      }
+                  });
               }
 
               @Override
@@ -305,11 +339,17 @@ jobs:
                   super.onResume();
                   if (webView != null) {
                       webView.onResume();
+                      // 다른 앱(브라우저/GitHub)에서 커밋 후 돌아오면 즉시 최신 버전으로 새로고침
+                      if (hasPausedOnce && !offlineOnly) {
+                          hasPausedOnce = false;
+                          loadFreshLiveOrLocal();
+                      }
                   }
               }
 
               @Override
               protected void onPause() {
+                  hasPausedOnce = true;
                   if (webView != null) {
                       webView.onPause();
                   }
