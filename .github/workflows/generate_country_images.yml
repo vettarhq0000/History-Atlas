@@ -4,21 +4,25 @@ on:
   workflow_dispatch:
     inputs:
       country:
-        description: '생성할 국가 코드 (all = 전체 4개국, 또는 kr / jp / fr / eg / kr,jp)'
+        description: '생성할 국가 코드 (kr 추천 테스트 / all = 전체 4개국 / kr,jp)'
         required: false
-        default: 'all'
+        default: 'kr'
       max_images:
-        description: '1회 실행 최대 생성 장수 (기본 100장, 무료 한도 도달 시 안전 저장 후 종료)'
+        description: '1회 실행 최대 생성 장수 (flux-1-dev는 무료 한도 고려해 24~32장 권장)'
         required: false
-        default: '100'
-      include_today:
-        description: '오늘의 역사(data/today.json) 빈 이미지도 함께 채우기 (true / false)'
+        default: '28'
+      force_regenerate:
+        description: '기존 구버전(schnell) 이미지를 고증 버전으로 덮어쓰기 (재생성 시 true)'
         required: false
         default: 'true'
-      force_regenerate:
-        description: '이미 생성된 이미지도 덮어써서 새로 생성할지 여부 (false 권장)'
+      include_today:
+        description: '오늘의 역사(data/today.json) 이미지도 함께 고증 재생성 (true / false)'
         required: false
-        default: 'false'
+        default: 'true'
+      cf_model:
+        description: '우선 Cloudflare 모델 (@cf/black-forest-labs/flux-1-dev 또는 @cf/leonardo/lucid-origin)'
+        required: false
+        default: '@cf/black-forest-labs/flux-1-dev'
 
 permissions:
   contents: write
@@ -26,7 +30,7 @@ permissions:
 jobs:
   generate-images:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
 
     steps:
       - name: Checkout repository
@@ -40,14 +44,17 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Generate AI Images for Country CardNews
+      - name: Generate Historically Accurate AI Images
         env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           COUNTRY_FILTER: ${{ github.event.inputs.country }}
           MAX_IMAGES: ${{ github.event.inputs.max_images }}
           INCLUDE_TODAY: ${{ github.event.inputs.include_today }}
           FORCE_REGENERATE: ${{ github.event.inputs.force_regenerate }}
+          CF_IMAGE_MODEL: ${{ github.event.inputs.cf_model }}
+          ENHANCE_WITH_GEMINI: 'true'
         run: python scripts/generate_country_images.py
 
       - name: Commit and push generated images & JSON
@@ -55,5 +62,5 @@ jobs:
           git config user.name "HistoryAtlas Bot"
           git config user.email "bot@history-atlas.local"
           git add data/ assets/cards/
-          git diff --staged --quiet || git commit -m "chore: generate AI images for country card news"
+          git diff --staged --quiet || git commit -m "chore: upgrade card news images with FLUX.1-dev & Gemini historical prompts"
           git push
