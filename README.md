@@ -11,11 +11,3 @@
 - `scripts/generate_daily.py` : 위키피디아 수집 + Gemini 카드뉴스 작성 + Cloudflare FLUX 이미지 생성 스크립트
 - `assets/models/` : ImageFX + TRELLIS.2로 만든 `kr.glb`, `jp.glb`, `fr.glb`, `eg.glb`를 넣는 폴더 (넣기만 하면 자동 적용)
 
-## 🚀 5분 만에 배포 & 자동화 켜기
-1. GitHub에서 새 **Public** 레포지토리(`history-atlas`) 생성 후, 압축 해제한 파일들을 그대로 업로드합니다.
-2. `Settings` → `Pages` → Source를 `Deploy from a branch`, Branch를 `main` / `/ (root)`로 저장합니다.
-3. `Settings` → `Secrets and variables` → `Actions` → `New repository secret`에서 아래 키를 등록합니다.
-   - `GEMINI_API_KEY` (필수: Google AI Studio 무료 키)
-   - `CF_ACCOUNT_ID` (선택: Cloudflare 계정 ID — 이미지 AI 자동 생성용)
-   - `CF_API_TOKEN` (선택: Cloudflare Workers AI 토큰 — 이미지 AI 자동 생성용)
-4. `Actions` 탭 → `Daily History CardNews Auto-Update` → `Run workflow`를 눌러 첫 자동 생성을 테스트합니다.
