@@ -43,5 +43,15 @@
       "model": "assets/models/eg.glb",
       "data": "data/countries/eg.json"
     }
-  ]
+  ],
+  "timeline_standard": {
+    "policy": "건국(고대)부터 근현대까지 시대순 대표 역사 6편 이상 구성",
+    "required_eras": [
+      "건국/고대",
+      "중세/통일",
+      "근세/황금기",
+      "근대 전환",
+      "현대/근현대"
+    ]
+  }
 }

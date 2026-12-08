@@ -2,8 +2,106 @@
   "country_id": "kr",
   "country_name": "대한민국",
   "flag": "🇰🇷",
-  "era_summary": "고조선부터 현대 IT 강국까지, 5천 년의 반전 드라마",
+  "era_summary": "단군의 고조선 건국부터 한강의 기적까지, 5천 년의 반전 드라마",
   "events": [
+    {
+      "id": "kr-2333bc",
+      "year": "기원전 2333년",
+      "era": "건국 · 고조선",
+      "title": "쑥과 마늘 뒤에 숨은 진실, 고조선의 건국",
+      "summary": "신화 속 곰과 호랑이 이야기 너머, 한반도 최초의 청동기 국가 고조선과 8조법의 탄생.",
+      "slides": [
+        {
+          "slide_no": 1,
+          "badge": "도입",
+          "headline": "곰이 진짜 마늘 먹고 사람이 됐다고?",
+          "body": "한국인이라면 누구나 아는 단군신화. 곰이 동굴에서 쑥과 마늘만 먹으며 100일을 버텨 웅녀가 되고 단군왕검을 낳았다는 이야기죠. ~~참고로 당시 한반도엔 마늘이 없어서 사실 '달래'였을 거라는 학설이 유력합니다.~~ 이 신화는 단순한 동화가 아니라 청동기 부족(환웅)과 곰 토템 부족(웅녀)이 손을 잡고 세운 **연맹 국가의 탄생 기록**입니다.",
+          "tmi": "'단군'은 제사장, '왕검'은 정치 지배자를 뜻해 고조선이 제정일치 사회였음을 보여줍니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Mythical ancient Korean mountain peak with glowing clouds, sacred birch tree, bronze mirror and gentle bear spirit in golden mist, warm storybook editorial illustration, soft lighting, no text"
+        },
+        {
+          "slide_no": 2,
+          "badge": "전개",
+          "headline": "비파형 동검과 고인돌로 증명된 청동기 파워",
+          "body": "고조선은 요령 지방과 한반도 서북부를 아우르며 독자적인 청동기 문화를 꽃피웠습니다. 중국식 동검과 완전히 다르게 생긴 **비파형 동검**과 수십 톤짜리 바위를 들어 올린 북방식 고인돌이 발견되는 범위가 곧 고조선의 세력권이었죠.",
+          "tmi": "전 세계 고인돌의 약 40% 이상이 한반도에 몰려 있을 만큼 고대 거석 문화가 엄청났습니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "Ancient Bronze Age Korean warriors crafting gleaming lute-shaped bronze daggers beside monumental dolmen stones at sunset, historical cinematic film still, dramatic lighting, no text"
+        },
+        {
+          "slide_no": 3,
+          "badge": "결정적 장면",
+          "headline": "눈에는 눈, 도둑질하면 50만 전! 고조선 8조법",
+          "body": "고조선에는 '사람을 죽인 자는 즉시 사형, 남을 다치게 하면 곡식으로 배상, 도둑질하면 노비로 삼되 50만 전을 내면 용서'라는 엄격한 **8조법**이 있었습니다. 이 세 줄만 봐도 고조선에 이미 사유재산, 화폐, 신분제가 모두 갖춰져 있었다는 걸 알 수 있습니다.",
+          "tmi": "고조선의 건국 이념인 '홍익인간(널리 인간을 이롭게 하라)'은 지금도 대한민국 교육기본법 제2조에 그대로 살아 있습니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "Ancient Korean tribal council gathering around a bronze brazier inside a wooden hall, elders judging disputes with grain sacks and bronze coins, historical cinematic film still, no text"
+        },
+        {
+          "slide_no": 4,
+          "badge": "여담",
+          "headline": "한나라 대군을 1년간 막아낸 마지막 저항",
+          "body": "철기 문화를 받아들인 위만조선 시기엔 중국 한나라와 남쪽 진국 사이에서 중계 무역으로 막대한 부를 쌓았습니다. 결국 기원전 108년 한 무제의 침공으로 멸망했지만, 왕검성에서 무려 1년 넘게 버틴 저력은 이후 고구려·부여로 그대로 이어졌습니다.",
+          "tmi": "매년 10월 3일 개천절은 바로 고조선 건국을 기념하는 대한민국 5대 국경일입니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Peaceful sunrise over Baekdu Mountain crater lake glowing in pastel gold and sky blue, symbolizing the dawn of Korean history, warm storybook editorial illustration, no text"
+        }
+      ]
+    },
+    {
+      "id": "kr-676",
+      "year": "676년",
+      "era": "삼국 통일 · 신라",
+      "title": "동맹이 적으로 돌변한 순간, 나당전쟁과 삼국 통일",
+      "summary": "백제·고구려 멸망 직후 한반도 전체를 삼키려던 당나라를 몰아낸 매소성·기벌포 대첩.",
+      "slides": [
+        {
+          "slide_no": 1,
+          "badge": "도입",
+          "headline": "삼국을 합쳤더니 '이제 여기 다 내 땅'이라던 당나라",
+          "body": "660년 백제, 668년 고구려가 무너지며 신라와 당나라의 연합 작전이 끝났습니다. 그런데 당나라가 약속을 깨고 옛 백제·고구려 땅은 물론 신라에까지 '계림도독부'를 설치하며 한반도 전체를 직할 식민지로 삼으려 했습니다. ~~어제의 팀원이 오늘의 최종 보스가 된 셈이죠.~~",
+          "tmi": "당시 신라 문무왕은 당나라에 맞서기 위해 옛 고구려·백제 유민들을 직접 끌어안고 연합 전선을 구축했습니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "7th century Silla Korean king and generals studying a map of the Korean peninsula by torchlight inside a stone fortress, historical cinematic film still, realistic ancient armor, no text"
+        },
+        {
+          "slide_no": 2,
+          "badge": "전개",
+          "headline": "신라·고구려·백제 유민의 깜짝 뭉침",
+          "body": "당나라의 야욕에 분노한 고구려 부흥군(안승·검모잠)과 옛 백제 세력이 신라와 손을 잡았습니다. 문무왕은 당나라가 토번(티베트)과 서쪽에서 싸우느라 정신이 팔린 틈을 노려 사비성을 먼저 기습 점령하며 전면전(나당전쟁)의 포문을 엽니다.",
+          "tmi": "문무왕은 신라 왕족뿐만 아니라 고구려·백제 출신 장군들에게도 신라 관등을 주며 통합 군대(9서당)의 기틀을 다졌습니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Soldiers from Silla, Goguryeo, and Baekje uniting their banners under a golden sunrise on a misty hill, warm storybook editorial illustration, soft lighting, no text"
+        },
+        {
+          "slide_no": 3,
+          "badge": "결정적 장면",
+          "headline": "매소성에서 20만 당군 격파, 기벌포로 종지부",
+          "body": "675년 9월, 당나라 정예 기병과 대군이 밀려 내려오자 신라군은 **매소성(현 경기도 연천)**에서 맹렬한 반격으로 대승을 거두며 말 3만 필을 노획했습니다. 이듬해인 676년 금강 하구 **기벌포 해전**에서 당나라 수군마저 22차례 격전 끝에 완전히 박살 내며 당군을 한반도 밖으로 몰아냅니다.",
+          "tmi": "이 승리로 대동강~원산만 이남의 영토를 지켜내며 한반도 최초의 통일 국가(통일신라)가 완성되었습니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "Dramatic 675 AD Battle of Maesoseong in ancient Korea, Silla cavalry charging through misty hills against Tang army banners, historical cinematic film still, dramatic lighting, no text"
+        },
+        {
+          "slide_no": 4,
+          "badge": "여담",
+          "headline": "죽어서도 바다의 용이 되겠다는 문무왕의 유언",
+          "body": "삼국 통일과 나당전쟁을 끝낸 문무왕은 '죽으면 화장해 동해에 묻어달라, 용이 되어 왜구를 막겠다'는 유언을 남겼습니다. 지금도 경주 감포 앞바다에 떠 있는 수중릉 **대왕암**이 바로 문무왕의 무덤입니다.",
+          "tmi": "통일신라가 남쪽에서 번영하는 동안, 북쪽에서는 고구려 장군 대조영이 발해를 세워 '남북국 시대'가 열렸습니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Scenic sunrise over Daewangam underwater royal tomb rock in East Sea Gyeongju with gentle turquoise waves and soaring seagulls, warm storybook editorial illustration, no text"
+        }
+      ]
+    },
     {
       "id": "kr-1443",
       "year": "1443년",
@@ -33,7 +131,7 @@
         },
         {
           "slide_no": 3,
-          "badge": "클라이맥스",
+          "badge": "결정적 장면",
           "headline": "최만리의 반대상소, 그리고 세종의 사이다 반박",
           "body": "1444년 집현전 부제학 최만리가 '중화 문명을 버리고 오랑캐가 되려 하느냐'며 거세게 반대 상소를 올립니다. 평소 온화하던 세종대왕도 이때만큼은 제대로 분노해 '너희가 운서(음운학)를 알기나 하느냐!'며 정면으로 논파해 버립니다.",
           "tmi": "그럼에도 세종은 최만리를 죽이거나 유배 보내지 않고 하루 의금부에 가뒀다가 바로 풀어줬습니다.",
@@ -99,6 +197,104 @@
           "style": "illustration",
           "image": "",
           "image_prompt": "Calm golden sunset over Hansando Island sea with peaceful wooden boat silhouettes and seagulls flying overhead, warm storybook editorial illustration, no text"
+        }
+      ]
+    },
+    {
+      "id": "kr-1919",
+      "year": "1919년",
+      "era": "근대 · 독립운동",
+      "title": "온 나라가 태극기를 흔든 날, 3·1 운동과 임시정부",
+      "summary": "200만 명이 참여한 비폭력 만세 시위가 어떻게 '대한민국'이라는 민주공화국을 탄생시켰는가.",
+      "slides": [
+        {
+          "slide_no": 1,
+          "badge": "도입",
+          "headline": "1919년 3월 1일 오후 2시, 탑골공원의 함성",
+          "body": "1910년 국권을 빼앗긴 뒤 일제의 무단통치 아래 숨죽이던 민중이 마침내 폭발했습니다. 1919년 3월 1일, 독립선언서 낭독과 함께 서울 탑골공원에서 시작된 '대한독립 만세' 함성은 들불처럼 전국 218개 군과 해외 한인 사회까지 번져 나갔습니다.",
+          "tmi": "당시 총인구 약 1,600만 명 중 무려 200만 명 이상이 시위에 참여할 만큼 전 민족적인 움직임이었습니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "March 1 1919 Seoul Tapgol Park filled with peaceful Korean citizens in white traditional hanbok waving handmade Taegeukgi flags in sunlight, historical cinematic film still, no text"
+        },
+        {
+          "slide_no": 2,
+          "badge": "전개",
+          "headline": "총칼 앞에서도 멈추지 않은 비폭력 만세 물결",
+          "body": "천안 아우내 장터의 17세 유관순 열사부터 시장 상인, 학생, 농민, 기생들까지 신분과 나이를 가리지 않고 거리로 나섰습니다. 일제는 헌병과 군대까지 동원해 강경 진압했지만, 오히려 이 참혹한 소식이 외신 기자들을 통해 전 세계로 타전되었습니다.",
+          "tmi": "인도 간디의 비폭력 운동이나 중국의 5·4 운동에도 3·1 운동이 직접적인 영감을 주었습니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Warm editorial illustration of Korean students and villagers secretly printing independence leaflets and sewing flags by lantern light at night, storybook style, no text"
+        },
+        {
+          "slide_no": 3,
+          "badge": "결정적 장면",
+          "headline": "황제의 나라에서 '국민의 나라' 대한민국으로",
+          "body": "3·1 운동 한 달 뒤인 1919년 4월 11일, 상하이에 **대한민국 임시정부**가 수립됩니다. 여기서 발표된 임시헌장 제1조가 바로 **'대한민국은 민주공화제로 함'**이었습니다. 수천 년 왕조 시대를 끝내고 국민이 주인인 나라를 선언한 역사적 전환점이었죠.",
+          "tmi": "지금 우리가 쓰는 국호 '대한민국'과 삼권분립 헌법 정신이 바로 이때 공식적으로 시작되었습니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "1919 Shanghai Korean Provisional Government small brick meeting room with independence leaders drafting the democratic constitution around a wooden table, historical cinematic film still, no text"
+        },
+        {
+          "slide_no": 4,
+          "badge": "여담",
+          "headline": "현행 헌법 전문 첫 문장에 새겨진 그날의 기억",
+          "body": "대한민국 헌법 전문은 '유구한 역사와 전통에 빛나는 우리 대한국민은 3·1운동으로 건립된 대한민국임시정부의 법통을 계승하고'로 시작합니다. 1919년의 용기가 오늘날 대한민국의 뿌리가 된 셈입니다.",
+          "tmi": "3·1 운동 당시 서대문형무소 여옥사 8호 감방에 함께 갇혔던 여성 독립운동가들의 이야기는 지금도 널리 기려지고 있습니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Vibrant spring sky over modern Seoul Independence Gate with fluttering Korean flags and blooming magnolias, warm storybook editorial illustration, soft lighting, no text"
+        }
+      ]
+    },
+    {
+      "id": "kr-1988",
+      "year": "1960~1990년대",
+      "era": "근현대 · 한강의 기적",
+      "title": "전쟁 폐허에서 반도체·K-컬처 강국으로, 한강의 기적",
+      "summary": "세계 최빈국에서 불과 한 세대 만에 산업화·민주화·올림픽을 동시에 이뤄낸 초고속 성장사.",
+      "slides": [
+        {
+          "slide_no": 1,
+          "badge": "도입",
+          "headline": "1953년 1인당 GDP 67달러, 아무것도 없던 출발선",
+          "body": "6·25 전쟁 직후 한반도는 말 그대로 잿더미였습니다. 해외 원조에 의존하던 세계 최빈국 중 하나였고, 외국 전문가들은 '한국에서 경제 발전이 일어나려면 100년은 걸릴 것'이라며 고개를 저었죠. ~~그리고 그 예측은 역사상 가장 통쾌하게 빗나갑니다.~~",
+          "tmi": "1960년대 초 한국의 주력 수출품은 철광석, 오징어, 가발, 합판 등이었습니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "1960s Seoul construction workers building the Han River bridge and highway at dawn with determination, vintage historical cinematic film still, realistic period attire, no text"
+        },
+        {
+          "slide_no": 2,
+          "badge": "전개",
+          "headline": "경부고속도로부터 조선·철강·반도체까지 풀악셀",
+          "body": "1970년 경부고속도로 개통을 기점으로 중화학공업 육성이 폭발합니다. 제철소와 조선소, 자동차 공장이 밤낮없이 돌아갔고, 1980년대엔 '한국이 무슨 반도체냐'는 비웃음을 뚫고 64K D램 개발에 성공하며 글로벌 IT 강국의 초석을 깔았습니다.",
+          "tmi": "파독 광부·간호사와 중동 건설 근로자들이 보내온 외화가 초기 산업화의 귀중한 종잣돈이 되었습니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Dynamic retro-modern editorial illustration of Korean shipyards, gleaming steel mills, glowing silicon microchip wafers, and neon city skyline rising along the Han River, warm storybook illustration, no text"
+        },
+        {
+          "slide_no": 3,
+          "badge": "결정적 장면",
+          "headline": "1987년 민주화, 그리고 전 세계가 본 88 서울올림픽",
+          "body": "경제 성장만 이룬 게 아니었습니다. 1987년 6월 민주항쟁으로 대통령 직선제를 쟁취했고, 이듬해 **1988 서울올림픽**을 성공적으로 치르며 냉전 이후 12년 만에 동서 진영이 한자리에 모이는 화합의 무대를 만들었습니다. ~~굴렁쇠 소년의 침묵 퍼포먼스는 역대 올림픽 명장면으로 남아 있죠.~~",
+          "tmi": "1997년 IMF 외환위기 때는 시민들이 자발적으로 장롱 속 금반지를 모아 나라 빚을 갚는 '금 모으기 운동'으로 전 세계를 놀라게 했습니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "1988 Seoul Olympic Stadium opening ceremony filled with cheering spectators, colorful traditional Korean drums and glowing Olympic cauldron against twilight sky, historical cinematic film still, no text"
+        },
+        {
+          "slide_no": 4,
+          "badge": "후일담",
+          "headline": "원조받던 나라에서 원조하는 나라로, 유일한 기록",
+          "body": "2009년 한국은 OECD 개발원조위원회(DAC)에 가입하며 **해외 원조를 받던 나라에서 원조를 주는 선진국으로 탈바꿈한 세계 최초의 국가**가 되었습니다. 오늘날엔 반도체·배터리·방산에 K-팝과 K-드라마까지 더해 전 세계가 주목하는 나라가 되었죠.",
+          "tmi": "2021년 유엔무역개발회의(UNCTAD)가 만장일치로 한국의 지위를 개발도상국에서 선진국으로 격상했습니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Vibrant modern Seoul panoramic view with N Seoul Tower, Lotte World Tower, Gyeongbokgung Palace blending harmoniously under pastel twilight sky, warm storybook editorial illustration, no text"
         }
       ]
     }

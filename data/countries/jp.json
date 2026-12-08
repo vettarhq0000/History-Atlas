@@ -2,8 +2,106 @@
   "country_id": "jp",
   "country_name": "일본",
   "flag": "🇯🇵",
-  "era_summary": "전국시대의 대격돌부터 에도 막부와 근대화까지",
+  "era_summary": "야마토 정권과 사무라이 막부부터 신칸센·현대 일본까지",
   "events": [
+    {
+      "id": "jp-300",
+      "year": "3~6세기",
+      "era": "건국 · 야마토 시대",
+      "title": "열쇠구멍 거대 무덤과 야마토 정권의 탄생",
+      "summary": "수백 개 소국으로 흩어져 있던 일본 열도를 하나로 묶은 고대 야마토 왕권과 한반도 도래인의 기술.",
+      "slides": [
+        {
+          "slide_no": 1,
+          "badge": "도입",
+          "headline": "하늘에서 보면 거대한 열쇠구멍? 전방후원분",
+          "body": "3세기 무렵 현재의 나라·오사카(긴키) 지방을 중심으로 **야마토 정권**이 등장하며 일본 열도 최초의 통일 국가가 형태를 갖춥니다. 이 시기 지배자들은 권력을 과시하기 위해 하늘에서 보면 열쇠구멍처럼 생긴 초대형 무덤 '전방후원분'을 전국에 쌓아 올렸습니다.",
+          "tmi": "오사카 사카이시에 있는 다이센 고분(전 닌토쿠 천황릉)은 길이만 486m로 면적 면에서 이집트 쿠푸왕 피라미드보다 넓습니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "Aerial dawn view of colossal keyhole-shaped ancient Japanese Kofun tomb surrounded by misty water moats and cedar forests in ancient Osaka Nara, historical cinematic film still, no text"
+        },
+        {
+          "slide_no": 2,
+          "badge": "전개",
+          "headline": "바다 건너온 기술자들, 도래인이 바꾼 열도의 문명",
+          "body": "야마토 정권이 급성장한 결정적 비결은 한반도(백제·가야·신라)에서 건너온 **도래인**들이었습니다. 철기 제작, 단단한 스에키 토기, 양잠 기술은 물론 한자와 유교, 그리고 불교까지 바다를 건너 전해지며 일본 고대 국가의 뼈대가 완성되었죠.",
+          "tmi": "백제에서 건너간 왕인 박사가 천자문과 논어를 전해주었다는 이야기가 일본 최고 역사서 '고사기'와 '일본서기'에 기록되어 있습니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Ancient wooden ships arriving at lush Japanese coast carrying ceramic pottery, scrolls, and bronze bells from Korea under bright morning sky, warm storybook editorial illustration, no text"
+        },
+        {
+          "slide_no": 3,
+          "badge": "결정적 장면",
+          "headline": "왜(倭)에서 '일본(日本)'으로, 국호와 율령 완성",
+          "body": "7세기 쇼토쿠 태자의 개혁과 다이카 개신을 거쳐 중앙집권 체제가 다져집니다. 701년 다이호 율령이 반포되면서 중국 사신들에게 부르던 '왜(倭)' 대신 해가 뜨는 곳이라는 뜻의 **'일본(日本)'** 국호와 '천황' 칭호가 공식 정착했습니다.",
+          "tmi": "나라 시대에 지어진 세계 최고(最古) 목조 건축물 호류지(법륭사)는 지금도 1,300년 전 모습을 간직하고 있습니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "7th century ancient Japanese timber palace in Asuka Nara with courtiers in silk robes gathered beneath vermilion pillars and tiled roofs, historical cinematic film still, no text"
+        },
+        {
+          "slide_no": 4,
+          "badge": "여담",
+          "headline": "무덤을 지키던 귀여운 토용, 하니와",
+          "body": "고분 주변에는 '하니와'라는 흙인형이 수천 개씩 꽂혀 있었습니다. 말, 집, 갑옷 입은 무사부터 ~~묘하게 멍한 표정으로 춤추는 사람 모양까지~~ 종류가 엄청나게 다양해서 지금도 일본 박물관 굿즈 인기 1순위로 꼽힙니다.",
+          "tmi": "인기 게임 '동물의 숲'에 등장하는 토용(토용군) 캐릭터의 모티브가 바로 이 고분 시대 하니와입니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Charming terracotta Haniwa clay figurines of smiling people, horses, and miniature houses displayed among green moss in warm sunlight, storybook editorial illustration, no text"
+        }
+      ]
+    },
+    {
+      "id": "jp-1192",
+      "year": "1192년",
+      "era": "중세 · 막부 개막",
+      "title": "천황 대신 사무라이가 나라를 잡다, 가마쿠라 막부",
+      "summary": "귀족의 시대를 끝내고 700년 무사 정권 시대의 문을 연 미나모토노 요리토모.",
+      "slides": [
+        {
+          "slide_no": 1,
+          "badge": "도입",
+          "headline": "경호원이던 사무라이가 주인 자리를 차지한 날",
+          "body": "헤이안 시대 교토의 귀족들이 시 짓고 풍류를 즐기는 동안, 지방에서 땅을 지키던 무장 집단 '사무라이(무사)'들이 실력을 키웠습니다. 결국 다이라 가문과 미나모토 가문이 열도를 둘로 쪼개고 싸운 **겐페이 전쟁** 끝에 미나모토노 요리토모가 최종 승자가 됩니다.",
+          "tmi": "미나모토노 요리토모의 동생 요시쓰네는 천재적인 전술로 전쟁을 이겨놓고도 형의 의심을 받아 비극적인 최후를 맞으며 일본 최고의 인기 비극 영웅이 되었습니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "1185 Naval Battle of Dan-no-ura with medieval Japanese samurai warships clashing on rough turquoise straits, dramatic red and white banners, historical cinematic film still, no text"
+        },
+        {
+          "slide_no": 2,
+          "badge": "전개",
+          "headline": "교토 대신 바닷가 요새 '가마쿠라'에 세운 신정부",
+          "body": "요리토모는 귀족들의 본거지인 교토로 가지 않았습니다. 대신 세 면이 산이고 한 면이 바다인 천연 요새 **가마쿠라**에 무사들만의 독자 정부인 **막부(바쿠후)**를 열었죠. 1192년 '정이대장군(쇼군)'에 임명되면서 천황은 상징으로 남고 실질 권력은 쇼군이 쥐는 이원 체제가 시작됩니다.",
+          "tmi": "'막부(幕府)'는 원래 전쟁터에서 장군이 천막(막)을 쳐놓고 지휘하던 야전 사령부에서 유래한 단어입니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Medieval Kamakura coastal fortress town surrounded by green hills, wooden samurai mansions, and crashing Pacific waves, warm storybook editorial illustration, no text"
+        },
+        {
+          "slide_no": 3,
+          "badge": "결정적 장면",
+          "headline": "몽골 대군을 막아낸 두 차례의 폭풍, 여몽연합군 원정",
+          "body": "1274년과 1281년, 세계를 정복한 원나라와 고려 연합군이 규슈로 쳐들어옵니다. 1대1 명예 대결에 익숙하던 사무라이들은 원나라의 집단 전술과 화약 무기에 고전했지만, 방벽을 쌓고 버티던 중 두 번 모두 거대한 태풍이 불어닥치며 침공이 무산되었습니다.",
+          "tmi": "이때 원군을 물리쳐준 바람을 신의 바람이라 부른 것이 바로 '가미카제'라는 말의 기원입니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "1281 Hakata Bay stormy sea with medieval samurai defending stone coastal walls against Mongol fleet under dark lightning clouds, historical cinematic film still, no text"
+        },
+        {
+          "slide_no": 4,
+          "badge": "여담",
+          "headline": "싸움은 이겼는데 보상이 없어서 망한 막부",
+          "body": "몽골군을 막아낸 건 좋았지만, 외적 방어전이라 새로 빼앗은 땅이 없었습니다. 목숨 걸고 싸운 사무라이들에게 나눠줄 포상금이 바닥나자 무사들의 불만이 폭발했고, 결국 1333년 가마쿠라 막부는 무너지고 무로마치 막부로 넘어가게 됩니다.",
+          "tmi": "가마쿠라 시대는 '슬램덩크' 철길 건널목으로 유명한 지금의 가마쿠라·에노시마 지역이 바로 당시 일본의 수도였습니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Serene Great Buddha statue of Kamakura framed by autumn maple leaves and soft blue sky, warm storybook editorial illustration, soft lighting, no text"
+        }
+      ]
+    },
     {
       "id": "jp-1600",
       "year": "1600년",
@@ -99,6 +197,104 @@
           "style": "illustration",
           "image": "",
           "image_prompt": "Cozy Meiji era Western-style Yoshoku restaurant in Tokyo serving golden crispy pork cutlet and curry on vintage porcelain plates, warm storybook editorial illustration, no text"
+        }
+      ]
+    },
+    {
+      "id": "jp-1945",
+      "year": "1945년",
+      "era": "현대 전환점",
+      "title": "제2차 세계대전 종전과 평화헌법의 출발",
+      "summary": "군국주의의 비극적 종말 이후 전후 민주화와 재건의 길로 들어선 1945년의 대전환.",
+      "slides": [
+        {
+          "slide_no": 1,
+          "badge": "도입",
+          "headline": "군국주의 폭주의 끝, 라디오에서 흐른 항복 방송",
+          "body": "근대화 이후 제국주의 팽창의 길로 치달았던 일본은 아시아 전역에 막대한 피해를 남긴 끝에 태평양 전쟁의 패망을 맞습니다. 1945년 8월 15일 정오, 라디오를 통해 쇼와 천황의 항복 선언(옥음방송)이 울려 퍼지며 길었던 전쟁이 마침내 끝납니다.",
+          "tmi": "당시 음질이 너무 나쁘고 고어체 궁중 용어가 섞여 있어, 방송을 듣고도 항복인지 끝까지 싸우라는 건지 헷갈려 한 시민들이 많았다고 합니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "August 1945 quiet Japanese neighborhood street with citizens gathered solemnly around a vintage wooden radio under summer sun, historical cinematic film still, realistic period attire, no text"
+        },
+        {
+          "slide_no": 2,
+          "badge": "전개",
+          "headline": "GHQ 통치와 재벌 해체·농지 개혁",
+          "body": "전쟁 직후 연합군 최고사령부(GHQ)가 들어와 일본 사회의 판을 완전히 새로 짭니다. 군대 해산, 재벌 해체, 여성 참정권 부여, 그리고 소작농들에게 땅을 나눠준 농지 개혁이 단행되며 전후 중산층 사회의 토대가 만들어졌습니다.",
+          "tmi": "1946년 총선에서 일본 역사상 최초로 여성이 투표에 참여해 무려 39명의 여성 국회의원이 한꺼번에 당선되었습니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Hopeful post-war 1946 Japanese street marketplace rebuilding with wooden stalls, bicycles, and people planting trees under clear blue sky, warm storybook editorial illustration, no text"
+        },
+        {
+          "slide_no": 3,
+          "badge": "결정적 장면",
+          "headline": "전쟁 포기를 선언한 '평화헌법' 제9조",
+          "body": "1947년 시행된 신헌법(일본국 헌법)은 주권이 천황이 아닌 국민에게 있음을 못 박고, 특히 제9조에 **전쟁과 무력 행사 영구 포기**를 명시했습니다. 군사비 부담에서 벗어난 일본은 모든 역량을 산업과 경제 재건에 쏟아붓기 시작합니다.",
+          "tmi": "전후 일본의 폭발적인 경제 재건의 계기가 된 것은 아이러니하게도 1950년 발발한 6·25 전쟁(한국전쟁 특수)이었습니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "1947 National Diet Building in Tokyo under crisp blue sky with crowds celebrating the promulgation of the new constitution, historical cinematic film still, no text"
+        },
+        {
+          "slide_no": 4,
+          "badge": "여담",
+          "headline": "잿더미 속에서 탄생한 아톰과 전후 대중문화",
+          "body": "어려운 전후 시절, 어린이들에게 미래의 꿈을 심어준 것이 바로 데즈카 오사무의 '철완 아톰'이었습니다. 폐허에서 다시 일어선 일본은 이때부터 만화·애니메이션·가전제품이라는 새로운 문화·기술 강국의 씨앗을 틔웠습니다.",
+          "tmi": "1958년 완공된 도쿄타워는 한국전쟁 때 쓰다 남은 미군 탱크의 고철을 일부 녹여 만들었다는 일화가 유명합니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Nostalgic 1958 Tokyo sunset with newly built red-and-white Tokyo Tower glowing above cozy neighborhood rooftops and steam trains, warm storybook editorial illustration, no text"
+        }
+      ]
+    },
+    {
+      "id": "jp-1964",
+      "year": "1964년",
+      "era": "근현대 · 고도성장",
+      "title": "시속 210km 신칸센과 도쿄 올림픽, 경제대국의 질주",
+      "summary": "세계 최초의 고속열차 개통과 함께 전 세계를 놀라게 한 일본 고도성장기의 상징적 순간.",
+      "slides": [
+        {
+          "slide_no": 1,
+          "badge": "도입",
+          "headline": "올림픽 개막 9일 전, 세계 최초의 총알 열차가 달렸다",
+          "body": "1964년 10월 1일 새벽 6시, 도쿄역에서 유선형 흰색 열차가 미끄러지듯 출발합니다. 도쿄~오사카 515km를 시속 210km로 주파한 **세계 최초의 고속철도 '도카이도 신칸센'**이었죠. 당시 전 세계가 비행기 시대에 철도는 끝났다며 비웃었지만 일본은 정반대의 답을 증명해 냈습니다.",
+          "tmi": "신칸센은 개통 이후 60년이 넘도록 탈선이나 충돌로 인한 승객 사망 사고 '0건'이라는 경이로운 안전 기록을 이어가고 있습니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "1964 sleek white and blue 0-series Shinkansen bullet train speeding past snow-capped Mount Fuji under golden autumn sun, historical cinematic film still, no text"
+        },
+        {
+          "slide_no": 2,
+          "badge": "전개",
+          "headline": "아시아 최초의 올림픽, 컬러 TV로 전 세계 생중계",
+          "body": "열흘 뒤 개막한 **1964 도쿄 올림픽**은 아시아에서 열린 최초의 올림픽이었습니다. 사상 처음으로 통신위성을 통한 실시간 국제 중계와 컬러 TV 방송이 이뤄지며 '첨단 기술의 일본'이라는 이미지가 전 세계인들의 뇌리에 각인되었습니다.",
+          "tmi": "당시 일본 가정마다 컬러 TV, 세탁기, 냉장고를 '삼종신기(3대 필수품)'라 부르며 너도나도 사들이던 시절이었습니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "1964 Tokyo National Stadium Olympic opening ceremony with five colorful vapor rings drawn by jets in a clear blue sky, historical cinematic film still, no text"
+        },
+        {
+          "slide_no": 3,
+          "badge": "결정적 장면",
+          "headline": "소니 워크맨부터 토요타까지, '메이드 인 재팬'의 전성기",
+          "body": "고도성장을 거듭한 일본은 1968년 서독을 제치고 **세계 2위 경제대국**에 오릅니다. 소니 워크맨, 닌텐도 패미컴, 연비 좋은 일본산 하이브리드·소형차가 글로벌 시장을 휩쓸며 1980년대까지 화려한 황금기를 누렸습니다.",
+          "tmi": "1980년대 말 도쿄 버블 경제 정점 때는 도쿄 황궁 땅값만으로 미국 캘리포니아주 전체 땅을 살 수 있다는 말까지 돌았습니다. ~~그리고 1990년대 초 버블이 터지며 '잃어버린 30년'이 찾아옵니다.~~",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Vibrant retro 1980s Tokyo street with neon signs, cassette Walkman music notes floating in the air, compact cars and bustling crosswalks, warm storybook editorial illustration, no text"
+        },
+        {
+          "slide_no": 4,
+          "badge": "여담",
+          "headline": "전통과 하이테크가 공존하는 오늘날의 일본",
+          "body": "버블 붕괴 이후 저성장기를 겪었지만, 일본은 탄탄한 소부장(소재·부품·장비) 제조업과 애니메이션·게임·미식 관광 파워로 여전히 세계적인 문화·기술 강국으로 자리매김하고 있습니다.",
+          "tmi": "1964년 올림픽을 위해 급하게 만든 '픽토그램(화장실·종목 안내 그림문자)' 디자인이 전 세계 표준으로 퍼져 오늘날까지 쓰이고 있습니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Charming modern Japanese cityscape blending traditional wooden shrine gate, cherry blossoms, glowing Ferris wheel, and sleek Shinkansen train, warm storybook editorial illustration, no text"
         }
       ]
     }
