@@ -4,15 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       country:
-        description: '대상 국가 코드 (kr 먼저 테스트 추천 / all = 4개국 전체 / kr,jp)'
+        description: '대상 국가 코드 (기본값 all = 현재 모든 나라 + 향후 추가 국가 전체 한 번에 적용)'
         required: false
-        default: 'kr'
+        default: 'all'
       max_images:
-        description: '1회 실행 최대 처리 장수 (기본 100장, 위키미디어 사료 컷은 무료 무제한)'
+        description: '1회 실행 최대 장수 (0 = 무제한, 모든 국가를 1회 실행으로 끝까지 완료)'
         required: false
-        default: '100'
+        default: '0'
       force_regenerate:
-        description: '기존 고증 오류 이미지를 전부 새로 교체 (true 권장)'
+        description: '기존 이미지를 전부 고증 검증 버전으로 교체 (true = 전체 교체 / false = 빈 칸만 채우기)'
         required: false
         default: 'true'
       include_today:
@@ -20,7 +20,7 @@ on:
         required: false
         default: 'true'
       archive_only:
-        description: 'true = AI 없이 모든 컷을 100% 위키미디어 실제 사료로만 채우기 / false = 사료+AI검수 하이브리드'
+        description: 'true = 100% 위키미디어 실제 사료만 사용 / false = 사료 우선 + AI 일러스트 Vision 검수 하이브리드'
         required: false
         default: 'false'
 
@@ -30,7 +30,7 @@ permissions:
 jobs:
   generate-images:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
 
     steps:
       - name: Checkout repository
@@ -44,7 +44,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Build Historically Verified Images (Wikimedia Archival + Vision QA)
+      - name: Build Historically Verified Images for ALL Countries
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
@@ -63,5 +63,5 @@ jobs:
           git config user.name "HistoryAtlas Bot"
           git config user.email "bot@history-atlas.local"
           git add data/ assets/cards/
-          git diff --staged --quiet || git commit -m "fix: replace images with verified Wikimedia archives & Gemini Vision QA"
+          git diff --staged --quiet || git commit -m "fix: apply verified Wikimedia archives & Vision QA to all countries"
           git push
