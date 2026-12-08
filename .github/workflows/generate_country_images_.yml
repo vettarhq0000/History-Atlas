@@ -1,0 +1,63 @@
+name: Generate Country CardNews Archival Images
+
+on:
+  workflow_dispatch:
+    inputs:
+      country:
+        description: '대상 국가 코드 (기본값 all = 현재 모든 나라 + 향후 추가 국가 전체 적용)'
+        required: false
+        default: 'all'
+      max_images:
+        description: '1회 실행 최대 장수 (0 = 무제한, 전체 국가 한 번에 완료)'
+        required: false
+        default: '0'
+      force_regenerate:
+        description: '기존 이미지를 전부 위키미디어 정밀 고증 사료로 교체 (true = 전체 교체 / false = 빈 칸만 채우기)'
+        required: false
+        default: 'true'
+      include_today:
+        description: '오늘의 역사(data/today.json)도 함께 정밀 사료 매칭 (true / false)'
+        required: false
+        default: 'true'
+      min_score:
+        description: 'Gemini Vision 설명 일치도 통과 기준 점수 (기본 7점 / 엄격 8점, 미만은 뜬금없는 사진으로 차단)'
+        required: false
+        default: '7'
+
+permissions:
+  contents: write
+
+jobs:
+  generate-images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Match Verified Wikimedia Archival Photos for ALL Countries
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          COUNTRY_FILTER: ${{ github.event.inputs.country }}
+          MAX_IMAGES: ${{ github.event.inputs.max_images }}
+          INCLUDE_TODAY: ${{ github.event.inputs.include_today }}
+          FORCE_REGENERATE: ${{ github.event.inputs.force_regenerate }}
+          STRICT_MIN_SCORE: ${{ github.event.inputs.min_score }}
+        run: python scripts/generate_country_images.py
+
+      - name: Commit and push verified archival images & JSON
+        run: |
+          git config user.name "HistoryAtlas Bot"
+          git config user.email "bot@history-atlas.local"
+          git add data/ assets/cards/
+          git diff --staged --quiet || git commit -m "fix: replace all countries with keyword-verified Wikimedia archival images"
+          git push
