@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>히스토리 아틀라스 | History Atlas</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="preconnect" href="https://flagcdn.com" />
   <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet" />
   <style>
     :root {
@@ -46,12 +47,102 @@
       width: 100%;
       height: 100%;
       z-index: 1;
-      transition: background 0.6s ease;
+      transition: background 0.55s ease;
       background: radial-gradient(circle at 50% 45%, #0d1b33 0%, #050a14 75%);
     }
 
     #canvas-container.diorama-mode {
       background: var(--bg-studio);
+    }
+
+    /* Cloud / Sky Cross-Fade Transition Veil */
+    #transition-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 50%, #ffffff 0%, #e0f2fe 52%, #bae6fd 100%);
+      will-change: opacity;
+    }
+
+    /* Flight Zoom-In HUD Pill */
+    #flight-hud {
+      position: fixed;
+      top: calc(74px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 36;
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(10, 17, 32, 0.84);
+      border: 1px solid rgba(147, 197, 253, 0.45);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #f8fafc;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+
+    #flight-hud.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .flight-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #60a5fa;
+      box-shadow: 0 0 10px #60a5fa;
+      animation: pulseDot 0.9s infinite alternate;
+    }
+
+    @keyframes pulseDot {
+      from { opacity: 0.4; transform: scale(0.85); }
+      to { opacity: 1; transform: scale(1.25); }
+    }
+
+    /* Real Crisp National Flag Badges */
+    .flag-img {
+      display: inline-block;
+      vertical-align: middle;
+      object-fit: cover;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.32);
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .flag-sm {
+      width: 20px;
+      height: 14px;
+    }
+
+    .flag-md {
+      width: 24px;
+      height: 16px;
+    }
+
+    .flag-lg {
+      width: 34px;
+      height: 23px;
+      border-radius: 4px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.38);
+    }
+
+    .flag-light-border {
+      border-color: rgba(15, 23, 42, 0.16);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
     }
 
     /* Floating Country Labels on Globe */
@@ -61,6 +152,12 @@
       pointer-events: none;
       z-index: 5;
       overflow: hidden;
+      transition: opacity 0.28s ease;
+    }
+
+    #globe-labels.fading {
+      opacity: 0;
+      pointer-events: none;
     }
 
     .globe-pin {
@@ -70,25 +167,32 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 11px;
+      gap: 7px;
+      padding: 6px 12px 6px 8px;
       border-radius: 999px;
-      background: rgba(10, 17, 32, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(10, 17, 32, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.26);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       color: #fff;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       white-space: nowrap;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-      transition: transform 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
     }
 
     .globe-pin:hover, .globe-pin:active {
-      transform: translate(-50%, -108%) scale(1.06);
-      background: rgba(59, 130, 246, 0.92);
-      border-color: rgba(255, 255, 255, 0.6);
+      transform: translate(-50%, -110%) scale(1.07);
+      background: rgba(37, 99, 235, 0.94);
+      border-color: rgba(255, 255, 255, 0.72);
+    }
+
+    .globe-pin.selected-target {
+      transform: translate(-50%, -112%) scale(1.12);
+      background: rgba(37, 99, 235, 0.98);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.42), 0 10px 26px rgba(0, 0, 0, 0.55);
     }
 
     .globe-pin::after {
@@ -177,6 +281,13 @@
       gap: 10px;
       width: max-content;
       max-width: calc(100vw - 24px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #globe-fab-group.fading {
+      opacity: 0;
+      transform: translateX(-50%) translateY(14px);
+      pointer-events: none;
     }
 
     .fab-btn {
@@ -311,12 +422,7 @@
     .country-item-left {
       display: flex;
       align-items: center;
-      gap: 12px;
-    }
-
-    .country-flag {
-      font-size: 26px;
-      line-height: 1;
+      gap: 13px;
     }
 
     .country-name {
@@ -398,7 +504,7 @@
       font-weight: 800;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
     }
 
     .sheet-subtitle {
@@ -529,6 +635,9 @@
     }
 
     .viewer-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       font-size: 12.5px;
       font-weight: 700;
       color: #93c5fd;
@@ -821,6 +930,10 @@
   <!-- 3D WebGL Canvas -->
   <div id="canvas-container"></div>
 
+  <!-- Smooth Cloud Cross-Fade Veil & Zoom Flight HUD -->
+  <div id="transition-veil"></div>
+  <div id="flight-hud"></div>
+
   <!-- Depth 1: Globe Pin Labels -->
   <div id="globe-labels"></div>
 
@@ -870,7 +983,7 @@
     </div>
     <div class="sheet-header">
       <div>
-        <h2 id="sheet-country-title" class="sheet-title">🇰🇷 대한민국</h2>
+        <h2 id="sheet-country-title" class="sheet-title">대한민국</h2>
         <p id="sheet-country-sub" class="sheet-subtitle"></p>
       </div>
       <button id="collapse-sheet-btn" class="sheet-collapse-btn">접기 ▼</button>
@@ -880,7 +993,7 @@
 
   <!-- Depth 2: Collapsed Pill -->
   <button id="sheet-pill-btn" class="hidden">
-    <span>📜</span>
+    <span id="pill-flag-slot"></span>
     <span id="pill-label">연대기 카드뉴스 펼치기</span>
     <span>▲</span>
   </button>
@@ -909,11 +1022,95 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
     // =========================================================
+    // 0. Real National Flag Renderer (Retina FlagCDN + Crisp Offline SVG Fallback)
+    // =========================================================
+    const OFFLINE_FLAG_SVG = {
+      kr: "data:image/svg+xml;utf8," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20">` +
+        `<rect width="30" height="20" fill="#ffffff"/>` +
+        `<g transform="translate(15,10) rotate(-33.7)">` +
+        `<path d="M-4.6,0 A4.6,4.6 0 0,1 4.6,0 Z" fill="#cd2e3a"/>` +
+        `<path d="M-4.6,0 A4.6,4.6 0 0,0 4.6,0 Z" fill="#0047a0"/>` +
+        `<circle cx="-2.3" cy="0" r="2.3" fill="#cd2e3a"/>` +
+        `<circle cx="2.3" cy="0" r="2.3" fill="#0047a0"/>` +
+        `</g>` +
+        `<g stroke="#111111" stroke-width="0.95" stroke-linecap="butt">` +
+        `<g transform="translate(6.6,4.6) rotate(-33.7)"><line x1="-2.4" y1="-1.3" x2="2.4" y2="-1.3"/><line x1="-2.4" y1="0" x2="2.4" y2="0"/><line x1="-2.4" y1="1.3" x2="2.4" y2="1.3"/></g>` +
+        `<g transform="translate(23.4,15.4) rotate(-33.7)"><line x1="-2.4" y1="-1.3" x2="-0.3" y2="-1.3"/><line x1="0.3" y1="-1.3" x2="2.4" y2="-1.3"/><line x1="-2.4" y1="0" x2="-0.3" y2="0"/><line x1="0.3" y1="0" x2="2.4" y2="0"/><line x1="-2.4" y1="1.3" x2="-0.3" y2="1.3"/><line x1="0.3" y1="1.3" x2="2.4" y2="1.3"/></g>` +
+        `<g transform="translate(23.4,4.6) rotate(33.7)"><line x1="-2.4" y1="-1.3" x2="-0.3" y2="-1.3"/><line x1="0.3" y1="-1.3" x2="2.4" y2="-1.3"/><line x1="-2.4" y1="0" x2="2.4" y2="0"/><line x1="-2.4" y1="1.3" x2="-0.3" y2="1.3"/><line x1="0.3" y1="1.3" x2="2.4" y2="1.3"/></g>` +
+        `<g transform="translate(6.6,15.4) rotate(33.7)"><line x1="-2.4" y1="-1.3" x2="2.4" y2="-1.3"/><line x1="-2.4" y1="0" x2="-0.3" y2="0"/><line x1="0.3" y1="0" x2="2.4" y2="0"/><line x1="-2.4" y1="1.3" x2="2.4" y2="1.3"/></g>` +
+        `</g></svg>`
+      ),
+      jp: "data:image/svg+xml;utf8," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20">` +
+        `<rect width="30" height="20" fill="#ffffff"/>` +
+        `<circle cx="15" cy="10" r="5.6" fill="#bc002d"/>` +
+        `</svg>`
+      ),
+      fr: "data:image/svg+xml;utf8," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20">` +
+        `<rect width="10" height="20" x="0" fill="#002395"/>` +
+        `<rect width="10" height="20" x="10" fill="#ffffff"/>` +
+        `<rect width="10" height="20" x="20" fill="#ed2939"/>` +
+        `</svg>`
+      ),
+      eg: "data:image/svg+xml;utf8," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20">` +
+        `<rect width="30" height="6.67" y="0" fill="#ce1126"/>` +
+        `<rect width="30" height="6.67" y="6.67" fill="#ffffff"/>` +
+        `<rect width="30" height="6.67" y="13.33" fill="#111111"/>` +
+        `<path d="M15 7.4 L16.7 8.8 L16.2 12.1 L15 12.7 L13.8 12.1 L13.3 8.8 Z" fill="#c09300"/>` +
+        `</svg>`
+      )
+    };
+
+    function getFlagFallbackSrc(code) {
+      const c = (code || '').toLowerCase();
+      return OFFLINE_FLAG_SVG[c] || '';
+    }
+
+    // Exposed on window so inline onerror can cleanly fall back to SVG without broken icons
+    window.__flagFallback = (imgEl, code, emojiText) => {
+      imgEl.onerror = null;
+      const svgUri = getFlagFallbackSrc(code);
+      if (svgUri && imgEl.src !== svgUri) {
+        imgEl.removeAttribute('srcset');
+        imgEl.src = svgUri;
+      } else {
+        const span = document.createElement('span');
+        span.textContent = emojiText || '';
+        imgEl.replaceWith(span);
+      }
+    };
+
+    function renderFlagHtml(country, sizeClass = 'flag-md', lightSurface = false) {
+      const code = (country?.flag_code || country?.id || '').toLowerCase().replace(/[^a-z-]/g, '');
+      const emoji = country?.flag || '';
+      const altName = country?.name || code.toUpperCase();
+      const borderClass = lightSurface ? ' flag-light-border' : '';
+
+      if (!code) {
+        return `<span>${emoji}</span>`;
+      }
+
+      // Use offline SVG immediately on file:// protocol, otherwise load ultra-crisp Retina FlagCDN with SVG fallback
+      const primarySrc = window.location.protocol === 'file:' && OFFLINE_FLAG_SVG[code]
+        ? OFFLINE_FLAG_SVG[code]
+        : `https://flagcdn.com/w80/${code}.png`;
+      const srcsetAttr = window.location.protocol === 'file:' && OFFLINE_FLAG_SVG[code]
+        ? ''
+        : `srcset="https://flagcdn.com/w160/${code}.png 2x"`;
+
+      return `<img class="flag-img ${sizeClass}${borderClass}" src="${primarySrc}" ${srcsetAttr} alt="${altName} 국기" decoding="async" onerror="window.__flagFallback(this, '${code}', '${emoji}')" />`;
+    }
+
+    // =========================================================
     // 1. State & Data Loading (Dynamic Fetch + Local Fallback)
     // =========================================================
     const FALLBACK = JSON.parse(document.getElementById('fallback-data').textContent);
     const state = {
       mode: 'globe', // 'globe' | 'diorama'
+      isTransitioning: false,
       manifest: FALLBACK.manifest,
       todayData: FALLBACK.today,
       countryCache: { ...FALLBACK.countries },
@@ -960,6 +1157,9 @@
     // 2. Three.js Scene Setup (Shared Renderer, Dual Scenes)
     // =========================================================
     const container = document.getElementById('canvas-container');
+    const transitionVeil = document.getElementById('transition-veil');
+    const flightHud = document.getElementById('flight-hud');
+
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -969,7 +1169,8 @@
     renderer.toneMappingExposure = 1.08;
     container.appendChild(renderer.domElement);
 
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 200);
+    const BASE_FOV = 42;
+    const camera = new THREE.PerspectiveCamera(BASE_FOV, window.innerWidth / window.innerHeight, 0.1, 200);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
@@ -1004,15 +1205,15 @@
     }
 
     // Globe Lighting
-    globeScene.add(new THREE.AmbientLight(0xdbeafe, 0.85));
+    globeScene.add(new THREE.AmbientLight(0xdbeafe, 0.92));
     const sunLight = new THREE.DirectionalLight(0xffffff, 2.2);
-    sunLight.position.set(8, 5, 8);
+    sunLight.position.set(6, 6, -8);
     globeScene.add(sunLight);
-    const rimLight = new THREE.DirectionalLight(0x60a5fa, 0.75);
-    rimLight.position.set(-7, -3, -6);
+    const rimLight = new THREE.DirectionalLight(0x60a5fa, 0.85);
+    rimLight.position.set(-7, -2, 8);
     globeScene.add(rimLight);
 
-    // Procedural fallback Earth texture (used while or if CDN texture fails)
+    // Procedural fallback Earth texture
     function createFallbackEarthTexture() {
       const c = document.createElement('canvas');
       c.width = 512; c.height = 256;
@@ -1083,6 +1284,14 @@
     );
     globeGroup.add(atmoMesh);
 
+    // 3D Target Pulse Ring on Globe Surface (highlights country during zoom-in)
+    const targetRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.06, 0.11, 32),
+      new THREE.MeshBasicMaterial({ color: 0x93c5fd, side: THREE.DoubleSide, transparent: true, opacity: 0 })
+    );
+    targetRing.visible = false;
+    globeGroup.add(targetRing);
+
     function latLngToVector3(lat, lng, radius = GLOBE_RADIUS) {
       const phi = (90 - lat) * (Math.PI / 180);
       const theta = (lng + 180) * (Math.PI / 180);
@@ -1093,7 +1302,7 @@
       );
     }
 
-    // Pin Elements on Globe
+    // Pin Elements on Globe (with real flags!)
     const globeLabelsEl = document.getElementById('globe-labels');
     let pinItems = [];
 
@@ -1104,8 +1313,8 @@
         const pos = latLngToVector3(country.lat, country.lng, GLOBE_RADIUS + 0.03);
         const btn = document.createElement('button');
         btn.className = 'globe-pin';
-        btn.innerHTML = `<span>${country.flag}</span><span>${country.name}</span>`;
-        btn.addEventListener('click', () => enterCountry(country));
+        btn.innerHTML = `${renderFlagHtml(country, 'flag-md')}<span>${country.name}</span>`;
+        btn.addEventListener('click', () => zoomIntoCountry(country, btn));
         globeLabelsEl.appendChild(btn);
         pinItems.push({ country, pos, el: btn });
       });
@@ -1135,7 +1344,7 @@
         item.el.style.left = `${x}px`;
         item.el.style.top = `${y}px`;
         item.el.style.opacity = String(Math.min(1, (dot - 0.08) * 3.2));
-        item.el.style.pointerEvents = 'auto';
+        item.el.style.pointerEvents = state.isTransitioning ? 'none' : 'auto';
       });
     }
 
@@ -1144,7 +1353,6 @@
     // =========================================================
     const dioramaScene = new THREE.Scene();
 
-    // Blender Cycles-inspired soft studio daylight
     const hemiLight = new THREE.HemisphereLight(0xf0f9ff, 0xbfd7ea, 1.25);
     dioramaScene.add(hemiLight);
 
@@ -1178,7 +1386,6 @@
       }
     }
 
-    // Reusable 3D Miniature Builders
     function addShadowMesh(parent, geo, mat, x = 0, y = 0, z = 0) {
       const m = new THREE.Mesh(geo, mat);
       m.position.set(x, y, z);
@@ -1230,7 +1437,6 @@
     }
 
     function buildBaseBlock(parent, topColor = 0xe2e8f0, sideColor = 0xcbd5e1) {
-      // Square diorama slab
       addShadowMesh(parent, new THREE.BoxGeometry(5.6, 0.42, 5.6), new THREE.MeshStandardMaterial({ color: sideColor, roughness: 0.85 }), 0, -0.21, 0);
       addShadowMesh(parent, new THREE.BoxGeometry(5.48, 0.06, 5.48), new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.9 }), 0, 0.02, 0);
     }
@@ -1260,14 +1466,12 @@
       });
     }
 
-    // --- Country Procedural Dioramas (Fallback when .glb is not yet uploaded) ---
     function buildKoreaDiorama(root) {
       buildBaseBlock(root, 0xdcfce7, 0x94a3b8);
       addRoadAndCrosswalk(root, 'z', 1.85);
       addMovingCar(root, 1.68, 0xef4444, 0.85, 0);
       addMovingCar(root, 2.02, 0x3b82f6, -0.75, 2.2);
 
-      // Gyeongbokgung Geunjeongjeon (Palace)
       const palace = new THREE.Group();
       palace.position.set(-0.75, 0.05, 0.1);
       addShadowMesh(palace, new THREE.BoxGeometry(2.1, 0.24, 1.7), new THREE.MeshStandardMaterial({ color: 0xe5e7eb }), 0, 0.12, 0);
@@ -1279,16 +1483,13 @@
       addShadowMesh(palace, new THREE.ConeGeometry(0.92, 0.38, 4), new THREE.MeshStandardMaterial({ color: 0x1e293b }), 0, 1.68, 0).rotation.y = Math.PI / 4;
       root.add(palace);
 
-      // N Seoul Tower on Namsan hill
       addShadowMesh(root, new THREE.ConeGeometry(0.95, 0.72, 12), new THREE.MeshStandardMaterial({ color: 0x4ade80 }), -1.65, 0.38, -1.65);
       addShadowMesh(root, new THREE.CylinderGeometry(0.07, 0.11, 1.45, 10), new THREE.MeshStandardMaterial({ color: 0xf8fafc }), -1.65, 1.35, -1.65);
       addShadowMesh(root, new THREE.CylinderGeometry(0.24, 0.2, 0.24, 12), new THREE.MeshStandardMaterial({ color: 0xdc2626 }), -1.65, 1.98, -1.65);
       addShadowMesh(root, new THREE.CylinderGeometry(0.025, 0.04, 0.52, 8), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }), -1.65, 2.34, -1.65);
 
-      // Lotte World Tower (Tapered glass skyscraper)
       addShadowMesh(root, new THREE.CylinderGeometry(0.14, 0.42, 3.05, 4), new THREE.MeshStandardMaterial({ color: 0x93c5fd, metalness: 0.35, roughness: 0.2 }), 1.65, 1.56, -1.35).rotation.y = Math.PI / 4;
 
-      // Modern Seoul buildings
       const bColors = [0xf8fafc, 0xdbeafe, 0xe2e8f0];
       [[1.75, 0.85, 0.45], [1.15, 0.65, 0.9], [0.45, 0.95, -1.65]].forEach(([x, h, z], i) => {
         addShadowMesh(root, new THREE.BoxGeometry(0.55, h, 0.55), new THREE.MeshStandardMaterial({ color: bColors[i % 3] }), x, h / 2 + 0.05, z);
@@ -1305,7 +1506,6 @@
       addMovingCar(root, 1.58, 0xfbbf24, 0.8, 0.5);
       addMovingCar(root, 1.92, 0xffffff, -0.9, 1.7);
 
-      // Osaka Castle (Stone base + white walls + teal roofs + gold accents)
       const castle = new THREE.Group();
       castle.position.set(-0.95, 0.05, -0.2);
       addShadowMesh(castle, new THREE.CylinderGeometry(0.85, 1.15, 0.65, 4), new THREE.MeshStandardMaterial({ color: 0x64748b }), 0, 0.32, 0).rotation.y = Math.PI / 4;
@@ -1321,7 +1521,6 @@
       addShadowMesh(castle, new THREE.BoxGeometry(0.32, 0.14, 0.12), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.6 }), 0, 2.02, 0);
       root.add(castle);
 
-      // Tokyo Tower
       const tower = new THREE.Group();
       tower.position.set(1.55, 0.05, -1.45);
       addShadowMesh(tower, new THREE.CylinderGeometry(0.18, 0.45, 0.9, 4), new THREE.MeshStandardMaterial({ color: 0xef4444 }), 0, 0.45, 0).rotation.y = Math.PI / 4;
@@ -1330,7 +1529,6 @@
       addShadowMesh(tower, new THREE.BoxGeometry(0.34, 0.16, 0.34), new THREE.MeshStandardMaterial({ color: 0xfef2f2 }), 0, 1.15, 0);
       root.add(tower);
 
-      // Rotating Ferris Wheel
       const ferrisBase = new THREE.Group();
       ferrisBase.position.set(0.35, 0.05, -1.65);
       addShadowMesh(ferrisBase, new THREE.CylinderGeometry(0.05, 0.08, 1.1, 6), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }), -0.18, 0.55, 0).rotation.z = -0.2;
@@ -1348,18 +1546,14 @@
       root.add(ferrisBase);
       animCallbacks.push((t) => { wheel.rotation.z = t * 0.45; });
 
-      // Cherry Blossom & Green Trees
       [[-2.15, 0.9, 0xf9a8d4], [-1.95, -1.45, 0xf9a8d4], [0.45, 0.75, 0x4ade80], [2.2, 0.3, 0xf9a8d4]].forEach(([x, z, c]) => addRoundTree(root, x, z, 0.95, c));
       addFloatingClouds(root);
     }
 
     function buildFranceDiorama(root) {
       buildBaseBlock(root, 0xf1f5f9, 0x94a3b8);
-
-      // Seine River strip
       addShadowMesh(root, new THREE.BoxGeometry(5.48, 0.06, 1.05), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.25, metalness: 0.1 }), 0, 0.04, 1.55);
 
-      // Bateaux Mouches Cruise Boat (animated)
       const boat = new THREE.Group();
       addShadowMesh(boat, new THREE.BoxGeometry(0.95, 0.14, 0.3), new THREE.MeshStandardMaterial({ color: 0xffffff }), 0, 0.12, 0);
       addShadowMesh(boat, new THREE.BoxGeometry(0.68, 0.12, 0.24), new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.85 }), 0, 0.23, 0);
@@ -1370,7 +1564,6 @@
         boat.rotation.y = Math.cos(t * 0.42) > 0 ? 0 : Math.PI;
       });
 
-      // Eiffel Tower
       const eiffel = new THREE.Group();
       eiffel.position.set(-0.9, 0.05, -0.55);
       const bronze = new THREE.MeshStandardMaterial({ color: 0x92704c, roughness: 0.55, metalness: 0.3 });
@@ -1381,7 +1574,6 @@
       addShadowMesh(eiffel, new THREE.CylinderGeometry(0.03, 0.14, 1.15, 4), bronze, 0, 2.4, 0).rotation.y = Math.PI / 4;
       root.add(eiffel);
 
-      // Arc de Triomphe
       const arc = new THREE.Group();
       arc.position.set(1.45, 0.05, -0.65);
       const stone = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.85 });
@@ -1390,7 +1582,6 @@
       addShadowMesh(arc, new THREE.BoxGeometry(1.05, 0.38, 0.6), stone, 0, 1.05, 0);
       root.add(arc);
 
-      // Haussmann Apartments
       [[-2.0, -1.75], [0.55, -1.85], [1.9, 0.4]].forEach(([x, z]) => {
         addShadowMesh(root, new THREE.BoxGeometry(0.88, 0.72, 0.72), new THREE.MeshStandardMaterial({ color: 0xfef9c3 }), x, 0.41, z);
         addShadowMesh(root, new THREE.BoxGeometry(0.92, 0.18, 0.76), new THREE.MeshStandardMaterial({ color: 0x475569 }), x, 0.86, z);
@@ -1402,11 +1593,8 @@
 
     function buildEgyptDiorama(root) {
       buildBaseBlock(root, 0xfde68a, 0xd97706);
-
-      // Nile River
       addShadowMesh(root, new THREE.BoxGeometry(5.48, 0.06, 1.15), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.28 }), 0, 0.04, 1.65);
 
-      // Felucca Sailboat on Nile (animated)
       const felucca = new THREE.Group();
       addShadowMesh(felucca, new THREE.BoxGeometry(0.65, 0.12, 0.22), new THREE.MeshStandardMaterial({ color: 0x92400e }), 0, 0.1, 0);
       addShadowMesh(felucca, new THREE.ConeGeometry(0.24, 0.65, 3), new THREE.MeshStandardMaterial({ color: 0xfffbeb }), 0.04, 0.44, 0);
@@ -1417,14 +1605,12 @@
         felucca.position.y = 0.03 + Math.sin(t * 2.1) * 0.02;
       });
 
-      // 3 Great Pyramids of Giza
       const sandStone = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.85 });
       const sandLight = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.82 });
       addShadowMesh(root, new THREE.ConeGeometry(1.35, 1.75, 4), sandStone, -0.7, 0.92, -0.95).rotation.y = Math.PI / 4;
       addShadowMesh(root, new THREE.ConeGeometry(1.05, 1.38, 4), sandLight, 1.05, 0.74, -1.25).rotation.y = Math.PI / 4;
       addShadowMesh(root, new THREE.ConeGeometry(0.68, 0.92, 4), sandStone, 1.85, 0.5, -0.15).rotation.y = Math.PI / 4;
 
-      // Great Sphinx
       const sphinx = new THREE.Group();
       sphinx.position.set(-1.15, 0.05, 0.45);
       const sphinxMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.9 });
@@ -1445,7 +1631,6 @@
       eg: buildEgyptDiorama
     };
 
-    // GLTFLoader with Box3 Auto-Normalization + Seamless Procedural Fallback
     function loadCountryDiorama(country) {
       clearDiorama();
       const badge = document.getElementById('model-status-badge');
@@ -1476,7 +1661,6 @@
             }
           });
 
-          // Box3 Auto-Normalization (Scale to ~5.2 units & center bottom pivot to y=0)
           const box = new THREE.Box3().setFromObject(model);
           const size = box.getSize(new THREE.Vector3());
           const maxDim = Math.max(size.x, size.y, size.z) || 1;
@@ -1499,70 +1683,364 @@
     }
 
     // =========================================================
-    // 4. Camera Mode Switching (Depth 1 <-> Depth 2)
+    // 4. Camera Fly-To Zoom-In & Mode Switching (Depth 1 <-> Depth 2)
     // =========================================================
-    function setGlobeMode() {
-      state.mode = 'globe';
-      container.classList.remove('diorama-mode');
+    const cameraAnim = {
+      active: false,
+      type: null, // 'zoomIn' | 'dioramaSettle' | 'zoomOut'
+      startTime: 0,
+      duration: 1200,
+      startDir: new THREE.Vector3(),
+      targetDir: new THREE.Vector3(),
+      qStart: new THREE.Quaternion(),
+      qEnd: new THREE.Quaternion(),
+      startRadius: 6.4,
+      midRadius: 6.4,
+      endRadius: 2.55,
+      startPos: new THREE.Vector3(),
+      endPos: new THREE.Vector3(),
+      startTarget: new THREE.Vector3(),
+      endTarget: new THREE.Vector3(),
+      onComplete: null
+    };
 
-      camera.position.set(0, 1.3, 6.4);
+    const _qCur = new THREE.Quaternion();
+    const _vDir = new THREE.Vector3();
+
+    function easeInOutCubic(x) {
+      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    }
+
+    function easeOutExpo(x) {
+      return x >= 1 ? 1 : 1 - Math.pow(2, -10 * x);
+    }
+
+    function easeInCubic(x) {
+      return x * x * x;
+    }
+
+    function showFlightHud(country) {
+      flightHud.innerHTML = `<span class="flight-dot"></span>${renderFlagHtml(country, 'flag-md')}<span>${country.name}으로 이동 중...</span>`;
+      flightHud.classList.add('visible');
+    }
+
+    function hideFlightHud() {
+      flightHud.classList.remove('visible');
+    }
+
+    function setGlobeMode(focusCountry = null) {
+      state.mode = 'globe';
+      state.isTransitioning = false;
+      cameraAnim.active = false;
+      targetRing.visible = false;
+      container.classList.remove('diorama-mode');
+      transitionVeil.style.opacity = '0';
+      hideFlightHud();
+
+      camera.fov = BASE_FOV;
+      camera.updateProjectionMatrix();
+
+      // Default view faces Eurasia (Korea, Japan, France, Egypt immediately visible)
+      const initialPos = focusCountry
+        ? latLngToVector3(focusCountry.lat, focusCountry.lng, 6.4)
+        : latLngToVector3(32, 92, 6.4);
+
+      camera.position.copy(initialPos);
       controls.target.set(0, 0, 0);
+      controls.enabled = true;
       controls.minDistance = 3.4;
       controls.maxDistance = 10;
       controls.maxPolarAngle = Math.PI;
       controls.autoRotate = true;
-      controls.autoRotateSpeed = 0.45;
+      controls.autoRotateSpeed = 0.42;
       controls.update();
 
-      document.getElementById('globe-labels').classList.remove('hidden');
-      document.getElementById('globe-fab-group').classList.remove('hidden');
+      document.getElementById('globe-labels').classList.remove('hidden', 'fading');
+      document.getElementById('globe-fab-group').classList.remove('hidden', 'fading');
       document.getElementById('brand-badge').classList.remove('hidden');
       document.getElementById('back-to-globe-btn').classList.add('hidden');
       document.getElementById('model-status-badge').classList.add('hidden');
       document.getElementById('diorama-sheet').classList.add('hidden');
       document.getElementById('sheet-pill-btn').classList.add('hidden');
+      pinItems.forEach((p) => p.el.classList.remove('selected-target'));
     }
 
-    async function enterCountry(country) {
+    function returnToGlobeSmooth() {
+      if (state.isTransitioning) return;
+      state.isTransitioning = true;
+      controls.enabled = false;
+      controls.autoRotate = false;
+
+      const lastCountry = state.currentCountry;
+      const targetDir = lastCountry
+        ? latLngToVector3(lastCountry.lat, lastCountry.lng, 1).normalize()
+        : latLngToVector3(32, 92, 1).normalize();
+
+      // Brief sky fade-in before switching back to globe
+      transitionVeil.style.transition = 'opacity 0.22s ease';
+      transitionVeil.style.opacity = '1';
+
+      setTimeout(() => {
+        transitionVeil.style.transition = 'none';
+        state.mode = 'globe';
+        targetRing.visible = false;
+        container.classList.remove('diorama-mode');
+
+        document.getElementById('diorama-sheet').classList.add('hidden');
+        document.getElementById('sheet-pill-btn').classList.add('hidden');
+        document.getElementById('back-to-globe-btn').classList.add('hidden');
+        document.getElementById('model-status-badge').classList.add('hidden');
+        document.getElementById('brand-badge').classList.remove('hidden');
+        document.getElementById('globe-labels').classList.remove('hidden', 'fading');
+        document.getElementById('globe-fab-group').classList.remove('hidden', 'fading');
+        pinItems.forEach((p) => p.el.classList.remove('selected-target'));
+
+        camera.fov = BASE_FOV;
+        camera.updateProjectionMatrix();
+        controls.target.set(0, 0, 0);
+        controls.minDistance = 3.4;
+        controls.maxDistance = 10;
+        controls.maxPolarAngle = Math.PI;
+
+        cameraAnim.active = true;
+        cameraAnim.type = 'zoomOut';
+        cameraAnim.startTime = performance.now();
+        cameraAnim.duration = 700;
+        cameraAnim.startPos.copy(targetDir).multiplyScalar(3.3);
+        cameraAnim.endPos.copy(targetDir).multiplyScalar(6.4);
+        cameraAnim.onComplete = () => {
+          transitionVeil.style.opacity = '0';
+          state.isTransitioning = false;
+          controls.enabled = true;
+          controls.autoRotate = true;
+          controls.autoRotateSpeed = 0.42;
+          controls.update();
+        };
+      }, 220);
+    }
+
+    // Smooth Zoom-In from Globe into Country Diorama
+    function zoomIntoCountry(country, clickedPinEl = null) {
+      if (state.isTransitioning) return;
       closeCountryModal();
-      state.mode = 'diorama';
+
+      // If already in diorama mode, swap directly
+      if (state.mode !== 'globe') {
+        enterCountryDiorama(country, null);
+        return;
+      }
+
+      state.isTransitioning = true;
       state.currentCountry = country;
-      container.classList.add('diorama-mode');
+      controls.enabled = false;
+      controls.autoRotate = false;
 
-      camera.position.set(5.8, 5.4, 6.2);
-      controls.target.set(0, 0.55, 0);
-      controls.minDistance = 4.2;
-      controls.maxDistance = 12.5;
-      controls.maxPolarAngle = Math.PI * 0.47;
-      controls.autoRotate = true;
-      controls.autoRotateSpeed = 0.65;
-      controls.update();
+      // Highlight selected pin & gently fade FABs
+      pinItems.forEach((p) => p.el.classList.toggle('selected-target', p.country.id === country.id));
+      document.getElementById('globe-fab-group').classList.add('fading');
+      showFlightHud(country);
 
-      document.getElementById('globe-labels').classList.add('hidden');
-      document.getElementById('globe-fab-group').classList.add('hidden');
-      document.getElementById('brand-badge').classList.add('hidden');
-      document.getElementById('back-to-globe-btn').classList.remove('hidden');
-      document.getElementById('model-status-badge').classList.remove('hidden');
-
-      loadCountryDiorama(country);
-
-      // Load country chronological events
+      // Start prefetching country JSON in parallel during the zoom flight!
       const fallbackCountry = FALLBACK.countries[country.id] || {
         country_name: country.name,
         flag: country.flag,
         era_summary: country.subtitle || '',
         events: []
       };
-      const cData = await safeFetchJson(country.data, fallbackCountry);
+      const dataPromise = safeFetchJson(country.data, fallbackCountry);
+
+      // Place glowing pulse ring on target country surface
+      const surfacePos = latLngToVector3(country.lat, country.lng, GLOBE_RADIUS + 0.045);
+      targetRing.position.copy(surfacePos);
+      targetRing.lookAt(surfacePos.clone().multiplyScalar(2));
+      targetRing.visible = true;
+      targetRing.material.opacity = 0.9;
+      targetRing.scale.setScalar(1);
+
+      // Compute spherical arc quaternion from current camera direction to country direction
+      const startDir = camera.position.clone().normalize();
+      const targetDir = surfacePos.clone().normalize();
+      const qEnd = new THREE.Quaternion();
+      const dot = startDir.dot(targetDir);
+
+      if (dot < -0.998) {
+        // Anti-parallel safety: rotate 180 deg around world Y axis
+        qEnd.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
+      } else {
+        qEnd.setFromUnitVectors(startDir, targetDir);
+      }
+
+      const angularDist = Math.acos(THREE.MathUtils.clamp(dot, -1, 1));
+      const startR = camera.position.length();
+      // Slightly pull back mid-flight if orbiting around the far side of the globe
+      const midR = angularDist > 1.1 ? Math.max(startR, 6.7) : startR;
+
+      transitionVeil.style.transition = 'none';
+      transitionVeil.style.opacity = '0';
+
+      cameraAnim.active = true;
+      cameraAnim.type = 'zoomIn';
+      cameraAnim.startTime = performance.now();
+      cameraAnim.duration = angularDist > 1.2 ? 1320 : 1080;
+      cameraAnim.startDir.copy(startDir);
+      cameraAnim.targetDir.copy(targetDir);
+      cameraAnim.qStart.identity();
+      cameraAnim.qEnd.copy(qEnd);
+      cameraAnim.startRadius = startR;
+      cameraAnim.midRadius = midR;
+      cameraAnim.endRadius = 2.52;
+      cameraAnim.onComplete = async () => {
+        targetRing.visible = false;
+        const cData = await dataPromise;
+        enterCountryDiorama(country, cData);
+      };
+    }
+
+    async function enterCountryDiorama(country, preloadedData) {
+      state.mode = 'diorama';
+      state.currentCountry = country;
+      container.classList.add('diorama-mode');
+
+      camera.fov = BASE_FOV;
+      camera.updateProjectionMatrix();
+
+      document.getElementById('globe-labels').classList.add('hidden');
+      document.getElementById('globe-labels').classList.remove('fading');
+      document.getElementById('globe-fab-group').classList.add('hidden');
+      document.getElementById('globe-fab-group').classList.remove('fading');
+      document.getElementById('brand-badge').classList.add('hidden');
+      document.getElementById('back-to-globe-btn').classList.remove('hidden');
+      document.getElementById('model-status-badge').classList.remove('hidden');
+      pinItems.forEach((p) => p.el.classList.remove('selected-target'));
+
+      loadCountryDiorama(country);
+
+      const fallbackCountry = FALLBACK.countries[country.id] || {
+        country_name: country.name,
+        flag: country.flag,
+        era_summary: country.subtitle || '',
+        events: []
+      };
+      const cData = preloadedData || await safeFetchJson(country.data, fallbackCountry);
       state.countryCache[country.id] = cData;
 
       renderDioramaSheet(country, cData);
+
+      // Smooth diorama landing ease-in (camera settles from slightly higher/further into hero isometric angle)
+      controls.minDistance = 4.2;
+      controls.maxDistance = 12.5;
+      controls.maxPolarAngle = Math.PI * 0.47;
+      controls.target.set(0, 0.55, 0);
+
+      cameraAnim.active = true;
+      cameraAnim.type = 'dioramaSettle';
+      cameraAnim.startTime = performance.now();
+      cameraAnim.duration = 680;
+      cameraAnim.startPos.set(8.4, 7.9, 8.9);
+      cameraAnim.endPos.set(5.8, 5.4, 6.2);
+      camera.position.copy(cameraAnim.startPos);
+      camera.lookAt(0, 0.55, 0);
+
+      hideFlightHud();
+
+      cameraAnim.onComplete = () => {
+        transitionVeil.style.opacity = '0';
+        state.isTransitioning = false;
+        controls.enabled = true;
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 0.65;
+        controls.update();
+      };
+    }
+
+    function updateCameraAnimation(now) {
+      if (!cameraAnim.active) return;
+
+      const rawT = Math.min(1, (now - cameraAnim.startTime) / cameraAnim.duration);
+
+      if (cameraAnim.type === 'zoomIn') {
+        // 1. Spherical orbit rotation (finishes smoothly slightly before impact)
+        const rotT = easeInOutCubic(Math.min(1, rawT / 0.84));
+        _qCur.slerpQuaternions(cameraAnim.qStart, cameraAnim.qEnd, rotT);
+        _vDir.copy(cameraAnim.startDir).applyQuaternion(_qCur).normalize();
+
+        // 2. Altitude dive curve (gentle arc then accelerating zoom-in)
+        let r;
+        if (rawT < 0.28) {
+          const p = easeInOutCubic(rawT / 0.28);
+          r = THREE.MathUtils.lerp(cameraAnim.startRadius, cameraAnim.midRadius, p);
+        } else {
+          const p = easeInCubic((rawT - 0.28) / 0.72);
+          r = THREE.MathUtils.lerp(cameraAnim.midRadius, cameraAnim.endRadius, p);
+        }
+
+        camera.position.copy(_vDir).multiplyScalar(r);
+        camera.lookAt(0, 0, 0);
+
+        // 3. Subtle telephoto FOV punch + cloud pulse ring + veil cross-fade
+        const diveProgress = Math.max(0, (rawT - 0.35) / 0.65);
+        camera.fov = THREE.MathUtils.lerp(BASE_FOV, 32, easeInCubic(diveProgress));
+        camera.updateProjectionMatrix();
+
+        // Expand glowing target ring on globe surface
+        const ringScale = 1 + rawT * 2.4;
+        targetRing.scale.setScalar(ringScale);
+        targetRing.material.opacity = Math.max(0, 0.92 * (1 - rawT * 0.85));
+
+        // Fade out pins mid-dive so the planet looks cinematic
+        if (rawT > 0.45) {
+          document.getElementById('globe-labels').classList.add('fading');
+        }
+
+        // Cloud cross-fade veil ramps up in final 32% of dive
+        if (rawT > 0.68) {
+          const veilT = (rawT - 0.68) / 0.32;
+          transitionVeil.style.opacity = String(easeInOutCubic(veilT));
+        }
+
+        if (rawT >= 1) {
+          cameraAnim.active = false;
+          const cb = cameraAnim.onComplete;
+          cameraAnim.onComplete = null;
+          if (cb) cb();
+        }
+      } else if (cameraAnim.type === 'dioramaSettle') {
+        const p = easeOutExpo(rawT);
+        camera.position.lerpVectors(cameraAnim.startPos, cameraAnim.endPos, p);
+        camera.lookAt(0, 0.55, 0);
+
+        // Smoothly clear cloud veil during first 65% of settle
+        const veilOpacity = Math.max(0, 1 - easeInOutCubic(Math.min(1, rawT / 0.65)));
+        transitionVeil.style.opacity = String(veilOpacity);
+
+        if (rawT >= 1) {
+          cameraAnim.active = false;
+          const cb = cameraAnim.onComplete;
+          cameraAnim.onComplete = null;
+          if (cb) cb();
+        }
+      } else if (cameraAnim.type === 'zoomOut') {
+        const p = easeOutExpo(rawT);
+        camera.position.lerpVectors(cameraAnim.startPos, cameraAnim.endPos, p);
+        camera.lookAt(0, 0, 0);
+
+        const veilOpacity = Math.max(0, 1 - easeInOutCubic(Math.min(1, rawT / 0.55)));
+        transitionVeil.style.opacity = String(veilOpacity);
+
+        if (rawT >= 1) {
+          cameraAnim.active = false;
+          const cb = cameraAnim.onComplete;
+          cameraAnim.onComplete = null;
+          if (cb) cb();
+        }
+      }
     }
 
     function renderDioramaSheet(country, cData) {
-      document.getElementById('sheet-country-title').textContent = `${country.flag} ${country.name} 연대기`;
+      document.getElementById('sheet-country-title').innerHTML = `${renderFlagHtml(country, 'flag-md', true)}<span>${country.name} 연대기</span>`;
       document.getElementById('sheet-country-sub').textContent = cData.era_summary || country.subtitle || '';
-      document.getElementById('pill-label').textContent = `${country.flag} ${country.name} 연대기 펼치기`;
+      document.getElementById('pill-flag-slot').innerHTML = renderFlagHtml(country, 'flag-sm');
+      document.getElementById('pill-label').textContent = `${country.name} 연대기 펼치기`;
 
       const listEl = document.getElementById('sheet-event-list');
       listEl.innerHTML = '';
@@ -1580,7 +2058,7 @@
         `;
         btn.addEventListener('click', () => {
           openCardNews({
-            topicLabel: `${country.flag} ${country.name} · ${ev.year || ''}`,
+            topicHtml: `${renderFlagHtml(country, 'flag-sm')}<span>${country.name} · ${ev.year || ''}</span>`,
             slides: ev.slides || [],
             jsonPath: country.data
           });
@@ -1650,12 +2128,17 @@
         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
     }
 
-    function openCardNews({ topicLabel, slides, jsonPath }) {
+    function openCardNews({ topicLabel, topicHtml, slides, jsonPath }) {
       state.currentSlides = slides;
       state.currentSlideIdx = 0;
       state.currentJsonPath = jsonPath;
 
-      document.getElementById('viewer-topic-label').textContent = topicLabel;
+      const labelEl = document.getElementById('viewer-topic-label');
+      if (topicHtml) {
+        labelEl.innerHTML = topicHtml;
+      } else {
+        labelEl.textContent = topicLabel || '';
+      }
       progressEl.innerHTML = '';
       viewportEl.innerHTML = '';
 
@@ -1752,7 +2235,10 @@
     // 6. Modals & Event Bindings
     // =========================================================
     const countryBackdrop = document.getElementById('country-modal-backdrop');
-    function openCountryModal() { countryBackdrop.classList.remove('hidden'); }
+    function openCountryModal() {
+      if (state.isTransitioning) return;
+      countryBackdrop.classList.remove('hidden');
+    }
     function closeCountryModal() { countryBackdrop.classList.add('hidden'); }
 
     function renderCountryModalList() {
@@ -1763,7 +2249,7 @@
         btn.className = 'country-item';
         btn.innerHTML = `
           <div class="country-item-left">
-            <span class="country-flag">${c.flag}</span>
+            ${renderFlagHtml(c, 'flag-lg')}
             <div>
               <span class="country-name">${c.name}</span>
               <span class="country-sub">${c.subtitle || ''}</span>
@@ -1771,7 +2257,7 @@
           </div>
           <span style="color:#60a5fa; font-weight:700;">입장 →</span>
         `;
-        btn.addEventListener('click', () => enterCountry(c));
+        btn.addEventListener('click', () => zoomIntoCountry(c));
         list.appendChild(btn);
       });
     }
@@ -1783,6 +2269,7 @@
     });
 
     document.getElementById('today-history-btn').addEventListener('click', () => {
+      if (state.isTransitioning) return;
       const td = state.todayData || FALLBACK.today;
       openCardNews({
         topicLabel: `📅 ${td.date || '오늘'} (${td.year || ''}년) · ${td.title || '오늘의 역사'}`,
@@ -1791,7 +2278,7 @@
       });
     });
 
-    document.getElementById('back-to-globe-btn').addEventListener('click', setGlobeMode);
+    document.getElementById('back-to-globe-btn').addEventListener('click', returnToGlobeSmooth);
 
     // =========================================================
     // 7. Render Loop & Resize
@@ -1800,7 +2287,13 @@
     function animate() {
       requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
-      controls.update();
+      const now = performance.now();
+
+      if (cameraAnim.active) {
+        updateCameraAnimation(now);
+      } else {
+        controls.update();
+      }
 
       if (state.mode === 'globe') {
         cloudMesh.rotation.y = t * 0.015;
