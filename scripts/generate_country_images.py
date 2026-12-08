@@ -4,7 +4,6 @@ import io
 import json
 import os
 import re
-import sys
 import time
 from datetime import datetime, timedelta, timezone
 import requests
@@ -19,7 +18,7 @@ CF_ACCOUNT_ID = os.environ.get("CF_ACCOUNT_ID", "").strip()
 CF_API_TOKEN = os.environ.get("CF_API_TOKEN", "").strip()
 
 COUNTRY_FILTER = os.environ.get("COUNTRY_FILTER", "all").strip().lower()
-MAX_IMAGES = int(os.environ.get("MAX_IMAGES", "100") or "100")
+MAX_IMAGES = int(os.environ.get("MAX_IMAGES", "0") or "0")  # 0 = 무제한(전체 국가 1회 완료)
 INCLUDE_TODAY = os.environ.get("INCLUDE_TODAY", "true").strip().lower() == "true"
 FORCE_REGENERATE = os.environ.get("FORCE_REGENERATE", "true").strip().lower() == "true"
 VISION_QA_ENABLED = os.environ.get("VISION_QA_ENABLED", "true").strip().lower() == "true"
@@ -42,30 +41,30 @@ for _m in (
 UNAVAILABLE_MODELS = set()
 
 WIKI_HEADERS = {
-    "User-Agent": "HistoryAtlasBot/2.0 (https://github.com/history-atlas; educational-open-encyclopedia)"
+    "User-Agent": "HistoryAtlasBot/2.1 (https://github.com/history-atlas; educational-open-encyclopedia)"
 }
 
 # 민감 사건 ID: 슬라이드 style(cinematic/illustration)과 무관하게 모든 장면을 위키미디어 실제 사료 우선 매칭
 SENSITIVE_EVENT_IDS = {
     "kr-1592",  # 임진왜란 한산도 대첩
-    "kr-1919",  # 3·1 운동과 대한민국 임시정부 (국기·독립운동 고증 최우선)
-    "kr-1988",  # 근현대사·88 서울올림픽 (실제 사진이 압도적으로 정확)
+    "kr-1919",  # 3·1 운동과 대한민국 임시정부
+    "kr-1988",  # 근현대사·88 서울올림픽
     "jp-1945",  # 2차 대전 종전·평화헌법
     "fr-1789",  # 프랑스 대혁명 바스티유
     "fr-1944",  # 파리 해방·현대 유럽
     "eg-1956",  # 수에즈 운하 국유화
 }
 
-# 본문·제목·프롬프트에 민감 키워드나 국기 키워드가 들어가면 AI 생성 대신 실제 사료로 라우팅
+# 어느 나라든(현재 4개국 + 향후 추가될 모든 국가) 민감/국기/전쟁 키워드 포함 시 실제 사료 우선 라우팅
 SENSITIVE_OR_FLAG_KEYWORDS = (
-    "독립운동", "3·1", "3.1", "태극기", "일장기", "국기", "임시정부", "임진왜란",
-    "6·25", "한국전쟁", "광복", "종전", "항복", "해방", "혁명", "바스티유",
-    "올림픽", "민주항쟁", "국유화", "헌법", "전쟁", "학살",
-    "taegeukgi", "flag", "tricolor", "independence", "liberation", "olympic",
-    "provisional government", "world war", "surrender", "constitution",
+    "독립", "독립운동", "3·1", "3.1", "태극기", "일장기", "국기", "성조기", "삼색기", "유니언잭",
+    "임시정부", "임진왜란", "6·25", "한국전쟁", "광복", "종전", "항복", "해방", "혁명", "바스티유",
+    "올림픽", "민주항쟁", "민주화", "국유화", "헌법", "전쟁", "전투", "대첩", "학살", "남북전쟁", "내전",
+    "taegeukgi", "flag", "flags", "tricolor", "stars and stripes", "independence", "liberation",
+    "olympic", "provisional government", "world war", "civil war", "surrender", "constitution", "revolution",
 )
 
-# 4개국 24편(96장) 슬라이드별 검증된 위키미디어 공용 검색어 매핑 (사건당 최대 4개 이상, 중복 방지)
+# 현재 4개국 24편(96장) 슬라이드별 검증 위키미디어 공용 검색어 매핑 (향후 신규 국가는 Gemini가 자동 검색어 생성)
 EVENT_WIKI_QUERIES = {
     # --- 대한민국 (KR) ---
     "kr-2333bc": [
@@ -217,7 +216,7 @@ EVENT_WIKI_QUERIES = {
     ],
 }
 
-# AI 생성(illustration) 전용: 긍정 묘사만 사용! 타국 이름/금지어 단어를 절대 넣지 않음
+# AI 일러스트 전용 긍정 묘사(타국 언급·부정어 금지)
 POSITIVE_ONLY_CULTURE_STYLE = {
     "kr": (
         "Authentic Korean aesthetic: traditional Korean hanok tiled eaves with colorful Dancheong paint, "
@@ -237,29 +236,29 @@ POSITIVE_ONLY_CULTURE_STYLE = {
     ),
 }
 
-# FLUX 프롬프트 오염 차단 필터: 특정 국가 프롬프트에 다른 문화권 단어가 섞이면 강제 제거
+# 모든 국가(신규 국가 포함) 공통 AI 국기·텍스트 오염 차단어
+DEFAULT_FORBIDDEN_TERMS = [
+    "flag", "flags", "banner", "banners", "standard", "tricolor", "hinomaru", "taegeukgi",
+    "rising sun", "stars and stripes", "union jack", "emblem", "coat of arms",
+]
+
+# 국가별 추가 타문화권 오염 차단어
 FORBIDDEN_TERMS_BY_COUNTRY = {
     "kr": [
-        "japanese", "japan", "samurai", "kimono", "katana", "kabuto", "torii", "shogun", "edo", "hinomaru",
+        "japanese", "japan", "samurai", "kimono", "katana", "kabuto", "torii", "shogun", "edo",
         "chinese", "china", "qing", "manchu", "ming", "pigtail", "queue", "pagoda", "mandarin",
-        "flag", "flags", "taegeukgi", "banner", "banners",
     ],
     "jp": [
-        "korean", "korea", "joseon", "hanbok", "gat", "dancheong", "taegeukgi",
+        "korean", "korea", "joseon", "hanbok", "gat", "dancheong",
         "chinese", "china", "qing", "manchu", "pigtail",
-        "flag", "flags", "rising sun",
     ],
-    "fr": [
-        "japanese", "korean", "chinese", "egyptian", "flag", "flags", "tricolor",
-    ],
-    "eg": [
-        "japanese", "korean", "chinese", "roman", "medieval", "flag", "flags", "neon", "sci-fi",
-    ],
+    "fr": ["japanese", "korean", "chinese", "egyptian"],
+    "eg": ["japanese", "korean", "chinese", "roman", "medieval", "neon", "sci-fi"],
 }
 
 
 class QuotaExceededError(Exception):
-    """Cloudflare 일일 무료 할당량(Neurons) 소진 시 안전 중단용 예외"""
+    """Cloudflare 일일 무료 할당량(Neurons) 소진 감지 예외"""
 
 
 def local_image_exists(image_ref: str) -> bool:
@@ -276,7 +275,6 @@ def strip_markup(text: str) -> str:
 
 
 def should_prefer_wikimedia(event_id: str, event_title: str, slide: dict) -> bool:
-    """역사 현장(cinematic) 컷이거나 민감/국기/전쟁/독립운동 소재이면 무조건 위키미디어 실제 사료 우선"""
     if ARCHIVE_ONLY_MODE:
         return True
     if event_id in SENSITIVE_EVENT_IDS:
@@ -301,9 +299,7 @@ def save_webp_bytes(img_bytes: bytes, out_path: str, max_dim: int = 960) -> None
 
 
 def clean_html_text(raw: str) -> str:
-    text = re.sub(r"<[^>]+>", " ", raw or "")
-    text = re.sub(r"\s+", " ", text).strip()
-    return text[:120]
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", raw or "")).strip()[:120]
 
 
 def is_valid_wiki_file(title: str, info: dict) -> bool:
@@ -318,7 +314,6 @@ def is_valid_wiki_file(title: str, info: dict) -> bool:
         "wikibooks", "commons-logo", "question_book", "signature", "autograph",
         "flag_of_", "flag map",
     )
-    # 단, 3.1운동 태극기(Denny Taegeukgi) 같은 실제 유물 사진은 허용
     if "taegeukgi" not in lower_t and any(tok in lower_t for tok in bad_name_tokens):
         return False
 
@@ -327,13 +322,10 @@ def is_valid_wiki_file(title: str, info: dict) -> bool:
     if w < 420 or h < 260:
         return False
     ratio = w / max(1, h)
-    if ratio < 0.55 or ratio > 2.9:
-        return False
-    return True
+    return 0.55 <= ratio <= 2.9
 
 
 def search_wikimedia_candidates(query: str, limit: int = 8) -> list[dict]:
-    """Wikimedia Commons API에서 고해상도 실제 사진/명화/유물 후보 목록 조회"""
     if not query:
         return []
     url = "https://commons.wikimedia.org/w/api.php"
@@ -341,7 +333,7 @@ def search_wikimedia_candidates(query: str, limit: int = 8) -> list[dict]:
         "action": "query",
         "format": "json",
         "generator": "search",
-        "gsrnamespace": 6,  # File: namespace
+        "gsrnamespace": 6,
         "gsrsearch": f"{query} filetype:bitmap",
         "gsrlimit": limit,
         "prop": "imageinfo",
@@ -363,25 +355,19 @@ def search_wikimedia_candidates(query: str, limit: int = 8) -> list[dict]:
     for p in ranked:
         title = p.get("title", "")
         infos = p.get("imageinfo") or []
-        if not infos:
+        if not infos or not is_valid_wiki_file(title, infos[0]):
             continue
         info = infos[0]
-        if not is_valid_wiki_file(title, info):
-            continue
         thumb_url = info.get("thumburl") or info.get("url")
         if not thumb_url:
             continue
         meta = info.get("extmetadata") or {}
-        artist = clean_html_text((meta.get("Artist") or {}).get("value", ""))
-        lic = clean_html_text((meta.get("LicenseShortName") or {}).get("value", "Wikimedia Commons"))
-        desc = clean_html_text((meta.get("ImageDescription") or {}).get("value", ""))
         candidates.append({
             "title": title,
             "thumb_url": thumb_url,
             "page_url": info.get("descriptionurl", ""),
-            "artist": artist,
-            "license": lic,
-            "description": desc,
+            "artist": clean_html_text((meta.get("Artist") or {}).get("value", "")),
+            "license": clean_html_text((meta.get("LicenseShortName") or {}).get("value", "Wikimedia Commons")),
         })
     return candidates
 
@@ -389,7 +375,7 @@ def search_wikimedia_candidates(query: str, limit: int = 8) -> list[dict]:
 def ask_gemini_for_wiki_query(
     country_name: str, year: str, era: str, event_title: str, slide: dict
 ) -> str:
-    """매핑 테이블에 없는 신규 국가/사건용 Wikimedia Commons 영문 검색어 자동 생성"""
+    """신규 추가 국가·사건용 Wikimedia Commons 영문 검색어 자동 생성"""
     if not GEMINI_API_KEY:
         raw = re.sub(r"[^a-zA-Z0-9\s-]", " ", slide.get("image_prompt", ""))
         words = [w for w in raw.split() if len(w) > 2][:6]
@@ -433,10 +419,7 @@ def verify_image_with_gemini_vision(
     slide: dict,
     source_type: str = "ai",
 ) -> tuple[bool, str]:
-    """
-    Gemini 2.5 Flash Vision으로 생성/수집된 이미지의 역사 고증을 자동 검수.
-    - 한국 장면에 일장기/기모노/사무라이/중국 변발 등이 섞이면 즉시 불합격(False) 판정!
-    """
+    """모든 국가 공통: Gemini 2.5 Flash Vision으로 국기/복식/시대 고증 자동 검수"""
     if not (VISION_QA_ENABLED and GEMINI_API_KEY):
         return True, "vision_qa_skipped"
 
@@ -450,18 +433,18 @@ def verify_image_with_gemini_vision(
         return False, f"invalid_image_bytes: {exc}"
 
     strict_rules = (
-        "CRITICAL CHECKS (instant FAIL if any apply):\n"
-        "1. WRONG NATIONAL FLAG: e.g., a white flag with a plain red circle (Japanese Hinomaru) or Rising Sun flag appearing in a Korean scene (especially Korean independence movement!), or wrong colors/symbols for the country.\n"
-        "2. CULTURAL/HISTORICAL CONTAMINATION: e.g., Japanese kimono, samurai kabuto armor, torii gate, or Chinese Qing pigtails/imperial robes in a Korean scene; Korean hanbok/gat in a Japanese scene; modern people/cars/smartphones in pre-1900 scenes.\n"
-        "3. CORRUPTION/IRRELEVANCE: garbled gibberish AI text, severely deformed faces/hands, blank maps/diagrams, or image completely unrelated to the historical topic.\n"
+        f"CRITICAL CHECKS for AI image representing {country_name} ({year}, {era}) — instant FAIL if any apply:\n"
+        f"1. WRONG NATIONAL FLAG: Any wrong country's flag (for example: Japanese red-circle Hinomaru or Rising Sun in a Korean scene, wrong stripes/colors for {country_name}).\n"
+        f"2. CULTURAL/ERA CONTAMINATION: Clothing, armor, architecture, or symbols belonging to a DIFFERENT country or wrong century (e.g. Japanese kimono/samurai/torii or Chinese Qing pigtail in Korea; Korean hanbok in Japan; modern cars/phones/clothes in pre-1900 scenes).\n"
+        f"3. QUALITY FAILURE: Garbled AI gibberish text, deformed faces/hands, blank maps/diagrams, or image unrelated to the story.\n"
         if source_type == "ai"
         else
-        "CRITICAL CHECKS for Wikimedia archival photo/painting/artifact:\n"
-        "1. Must be genuinely related to the country/culture/era or historical subject (museum artifacts, historical paintings, historic sites, archival photos are GREAT and should PASS).\n"
-        "2. FAIL if it shows the WRONG country's flag/symbols (e.g., Japanese flag for Korean independence), is a random unrelated modern person/selfie/logo/chart, or is visually unreadable.\n"
+        f"CRITICAL CHECKS for Wikimedia archival photo/painting/artifact representing {country_name} ({year}, {era}):\n"
+        f"1. Must genuinely relate to {country_name}'s history, era, monument, painting, or artifact (authentic museum photos/paintings should PASS).\n"
+        f"2. FAIL if it displays a WRONG country's flag/symbols, is an unrelated random selfie/logo/blank chart, or is unreadable.\n"
     )
 
-    qa_prompt = f"""You are a strict museum historical fact-checker inspecting an image for a Korean history app.
+    qa_prompt = f"""You are a strict museum historical fact-checker inspecting an image for a world history app.
 
 [Target Slide]
 - Country: {country_name} (code: {country_id})
@@ -520,7 +503,6 @@ Respond ONLY in valid JSON with this exact schema:
             print(f"[QA WARN] Vision 검수 예외: {exc}")
             break
 
-    # AI 이미지는 검수 불가 시 보수적으로 통과시키되 경고 로그 남김(위키미디어는 통과)
     return True, "qa_api_unavailable"
 
 
@@ -536,7 +518,6 @@ def fetch_verified_wikimedia_image(
     out_path: str,
     used_wiki_titles: set,
 ) -> tuple[bool, dict]:
-    """위키미디어 공용에서 실제 역사 사진/명화/유물을 다운로드하고 Vision 검수 후 WebP 저장"""
     queries = []
     if slide.get("wiki_query"):
         queries.append(str(slide["wiki_query"]).strip())
@@ -594,11 +575,7 @@ def fetch_verified_wikimedia_image(
 
 
 def sanitize_positive_prompt(prompt: str, country_id: str) -> str:
-    """
-    FLUX 부정어 역효과 차단기:
-    1) 'exclude/without/no ...' 절에 들어간 타국 키워드 패턴 제거
-    2) 해당 국가 프롬프트에 섞인 타국 금지어 및 국기(flag) 단어 강제 제거
-    """
+    """모든 국가 공통: 부정어 절 + 국기 키워드 + 타문화권 금지어를 이중 제거"""
     cleaned = prompt or ""
     cleaned = re.sub(
         r"\b(strictly\s+exclude|exclude|excluding|avoid|avoiding|without|never\s+include)[^.;]*[.;]?",
@@ -606,7 +583,8 @@ def sanitize_positive_prompt(prompt: str, country_id: str) -> str:
         cleaned,
         flags=re.IGNORECASE,
     )
-    for bad_word in FORBIDDEN_TERMS_BY_COUNTRY.get(country_id, []):
+    forbidden = list(DEFAULT_FORBIDDEN_TERMS) + list(FORBIDDEN_TERMS_BY_COUNTRY.get(country_id, []))
+    for bad_word in forbidden:
         cleaned = re.sub(rf"\b{re.escape(bad_word)}\b", " ", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\s+", " ", cleaned).strip(" ,.;")
     return cleaned
@@ -621,15 +599,14 @@ def build_positive_ai_prompt(
     event_title: str,
     scenic_only: bool = False,
 ) -> str:
-    """타국 언급·부정어 없이 긍정적 고증 묘사만으로 FLUX.1-dev용 일러스트 프롬프트 생성"""
     culture_style = POSITIVE_ONLY_CULTURE_STYLE.get(
         country_id,
-        "Authentic local historical architecture, landscape, and everyday period objects matching the era.",
+        f"Authentic {country_name} historical architecture, regional landscape, and everyday period objects matching {era}.",
     )
     scenic_instruction = (
-        "Focus purely on scenic landscape, authentic architecture, and symbolic everyday objects with NO close-up faces and NO flags."
+        "Focus purely on scenic landscape, authentic architecture, and symbolic everyday objects with peaceful composition."
         if scenic_only
-        else "Focus on warm atmospheric storytelling with architecture, landscape, and period objects; avoid drawing any national flags or readable text."
+        else "Focus on warm atmospheric storytelling with authentic architecture, landscape, and everyday period objects."
     )
 
     if GEMINI_API_KEY:
@@ -649,7 +626,7 @@ def build_positive_ai_prompt(
 
 [STRICT PROMPT RULES]
 1. Use POSITIVE descriptions ONLY. NEVER mention any other country, foreign culture, or negative words like 'exclude', 'avoid', 'without', or 'not'.
-2. NEVER mention flags, banners, or written letters/calligraphy.
+2. NEVER mention national flags, banners, or written letters/calligraphy.
 3. Output ONLY the final English prompt paragraph."""
 
         url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
@@ -779,10 +756,6 @@ def generate_verified_ai_image(
     out_path: str,
     stats: dict,
 ) -> tuple[bool, dict]:
-    """
-    긍정 전용 프롬프트로 FLUX 생성 -> Gemini Vision 자동 고증 검수.
-    불합격 시 폐기하고 풍경/건축 안전 구도로 1회 재시도; 또 불합격 시 False 반환(위키미디어 폴백 유도).
-    """
     for try_idx, scenic_only in enumerate((False, True), start=1):
         prompt = build_positive_ai_prompt(
             slide=slide,
@@ -841,8 +814,9 @@ def process_slides(
     json_path: str,
     root_data: dict,
     stats: dict,
-) -> bool:
+) -> None:
     used_wiki_titles = set()
+    limit_label = "ALL" if MAX_IMAGES <= 0 else str(MAX_IMAGES)
 
     for idx, slide in enumerate(slides, start=1):
         slide_no = slide.get("slide_no", idx)
@@ -852,14 +826,19 @@ def process_slides(
             stats["skipped"] += 1
             continue
 
-        if stats["generated"] >= MAX_IMAGES:
+        if MAX_IMAGES > 0 and stats["generated"] >= MAX_IMAGES:
             stats["remaining"] += 1
             continue
 
         rel_path = f"{out_dir}/{event_id}_{slide_no}.webp"
         prefer_wiki = should_prefer_wikimedia(event_id, event_title, slide)
-        route_tag = "WIKIMEDIA-FIRST" if prefer_wiki else "AI-ILLUSTRATION+QA"
-        print(f"[{stats['generated'] + 1}/{MAX_IMAGES}] {rel_path} ({route_tag})")
+        can_use_ai = (
+            not ARCHIVE_ONLY_MODE
+            and not stats["quota_stopped"]
+            and bool(CF_ACCOUNT_ID and CF_API_TOKEN)
+        )
+        route_tag = "WIKIMEDIA-FIRST" if (prefer_wiki or not can_use_ai) else "AI-ILLUSTRATION+QA"
+        print(f"[{stats['generated'] + 1}/{limit_label}] {rel_path} ({route_tag})")
 
         ok = False
         meta = {}
@@ -877,8 +856,7 @@ def process_slides(
                 out_path=rel_path,
                 used_wiki_titles=used_wiki_titles,
             )
-            # 위키미디어에서 못 찾은 비민감 컷만 AI+Vision 검수로 보완 (민감 사건은 AI 환각 위험 방지를 위해 scenic만 허용)
-            if not ok and not ARCHIVE_ONLY_MODE and (CF_ACCOUNT_ID and CF_API_TOKEN):
+            if not ok and can_use_ai:
                 try:
                     ok, meta = generate_verified_ai_image(
                         slide=slide,
@@ -891,13 +869,10 @@ def process_slides(
                         stats=stats,
                     )
                 except QuotaExceededError as qerr:
-                    print(f"[STOP] {qerr}")
+                    print(f"[INFO] Cloudflare 무료 한도 도달 -> 이후 모든 국가는 위키미디어 실제 사료로 계속 진행 ({qerr})")
                     stats["quota_stopped"] = True
-                    stats["remaining"] += 1
-                    return False
         else:
-            # 일러스트 컷: AI 생성 + Gemini Vision 고증 검수 -> 불합격 폐기 시 위키미디어 실제 사료로 자동 교체!
-            if CF_ACCOUNT_ID and CF_API_TOKEN:
+            if can_use_ai:
                 try:
                     ok, meta = generate_verified_ai_image(
                         slide=slide,
@@ -910,11 +885,11 @@ def process_slides(
                         stats=stats,
                     )
                 except QuotaExceededError as qerr:
-                    print(f"[WARN] Cloudflare 무료 한도 도달 -> 남은 컷을 위키미디어 실제 사료로 자동 전환 ({qerr})")
+                    print(f"[INFO] Cloudflare 무료 한도 도달 -> 이후 모든 국가는 위키미디어 실제 사료로 계속 진행 ({qerr})")
                     stats["quota_stopped"] = True
 
             if not ok:
-                print(f"  [FALLBACK -> WIKIMEDIA] AI 폐기/미사용 -> 실제 사료로 안전 교체")
+                print("  [FALLBACK -> WIKIMEDIA] 실제 사료로 안전 교체")
                 ok, meta = fetch_verified_wikimedia_image(
                     event_id=event_id,
                     slide_idx=idx,
@@ -939,17 +914,16 @@ def process_slides(
             stats["generated"] += 1
             src = meta.get("image_source", "unknown")
             stats["by_source"][src] = stats["by_source"].get(src, 0) + 1
-            time.sleep(1.5)
+            stats["by_country"][country_id] = stats["by_country"].get(country_id, 0) + 1
+            time.sleep(1.2)
         else:
             stats["failed"] += 1
-            print(f"  [FAIL] 적합한 고증 이미지를 찾지 못해 비워둠: {rel_path}")
-
-    return True
+            print(f"  [FAIL] 적합한 고증 이미지를 찾지 못함: {rel_path}")
 
 
 def main():
-    print(f"[CONFIG] ARCHIVE_ONLY_MODE={ARCHIVE_ONLY_MODE}")
-    print(f"[CONFIG] VISION_QA_ENABLED={VISION_QA_ENABLED and bool(GEMINI_API_KEY)}")
+    print(f"[CONFIG] COUNTRY_FILTER={COUNTRY_FILTER} | MAX_IMAGES={'무제한' if MAX_IMAGES <= 0 else MAX_IMAGES}")
+    print(f"[CONFIG] ARCHIVE_ONLY_MODE={ARCHIVE_ONLY_MODE} | VISION_QA={VISION_QA_ENABLED and bool(GEMINI_API_KEY)}")
     print(f"[CONFIG] Cloudflare AI 모델 체인: {' -> '.join(MODEL_FALLBACK_CHAIN)}")
 
     stats = {
@@ -960,6 +934,7 @@ def main():
         "qa_rejected": 0,
         "quota_stopped": False,
         "by_source": {},
+        "by_country": {},
     }
 
     # 1) data/today.json 처리
@@ -980,7 +955,7 @@ def main():
             stats=stats,
         )
 
-    # 2) data/countries/*.json 순회
+    # 2) data/countries/*.json 전체 국가 자동 순회 (현재 4개국 + 앞으로 추가되는 모든 국가 자동 포함)
     target_codes = None
     if COUNTRY_FILTER and COUNTRY_FILTER != "all":
         target_codes = {c.strip() for c in COUNTRY_FILTER.split(",") if c.strip()}
@@ -1004,7 +979,7 @@ def main():
 
         for ev_idx, ev in enumerate(events, start=1):
             ev_id = (ev.get("id") or f"{cid}-ev{ev_idx}").strip()
-            keep_going = process_slides(
+            process_slides(
                 slides=ev.get("slides") or [],
                 out_dir=f"assets/cards/countries/{cid}",
                 event_id=ev_id,
@@ -1017,18 +992,18 @@ def main():
                 root_data=c_data,
                 stats=stats,
             )
-            if not keep_going:
-                break
 
-    print("\n================ 고증 이미지 구축 결과 요약 ================")
+    print("\n================ 전체 국가 고증 이미지 결과 요약 ================")
     print(f"- 총 갱신된 이미지: {stats['generated']}장")
+    for cid, cnt in sorted(stats["by_country"].items()):
+        print(f"  * 국가 [{cid}]: {cnt}장")
     for src, cnt in stats["by_source"].items():
         print(f"  * 출처 [{src}]: {cnt}장")
     print(f"- Gemini Vision 검수로 불량 폐기(차단)된 AI 컷: {stats['qa_rejected']}장")
     print(f"- 이미 존재해 건너뛴 이미지: {stats['skipped']}장")
     print(f"- 실패: {stats['failed']}장")
     print(f"- 남은 미처리 이미지: {stats['remaining']}장")
-    print("===========================================================")
+    print("================================================================")
 
 
 if __name__ == "__main__":

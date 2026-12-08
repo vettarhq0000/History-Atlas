@@ -35,28 +35,33 @@ for _m in (
 UNAVAILABLE_MODELS = set()
 
 WIKI_HEADERS = {
-    "User-Agent": "HistoryAtlasBot/2.0 (https://github.com/history-atlas; educational-open-encyclopedia)"
+    "User-Agent": "HistoryAtlasBot/2.1 (https://github.com/history-atlas; educational-open-encyclopedia)"
 }
 
 SENSITIVE_OR_FLAG_KEYWORDS = (
-    "독립운동", "3·1", "3.1", "태극기", "일장기", "국기", "임시정부", "임진왜란",
-    "6·25", "한국전쟁", "광복", "종전", "항복", "해방", "혁명", "전쟁", "학살",
+    "독립", "독립운동", "3·1", "3.1", "태극기", "일장기", "국기", "성조기", "삼색기",
+    "임시정부", "임진왜란", "6·25", "한국전쟁", "광복", "종전", "항복", "해방", "혁명", "전쟁", "학살",
     "올림픽", "민주항쟁", "국유화", "헌법",
-    "taegeukgi", "flag", "tricolor", "independence", "liberation", "olympic",
-    "world war", "surrender", "constitution",
+    "taegeukgi", "flag", "flags", "tricolor", "independence", "liberation", "olympic",
+    "world war", "civil war", "surrender", "constitution", "revolution",
 )
+
+DEFAULT_FORBIDDEN_TERMS = [
+    "flag", "flags", "banner", "banners", "standard", "tricolor", "hinomaru", "taegeukgi",
+    "rising sun", "stars and stripes", "union jack", "emblem", "coat of arms",
+]
 
 FORBIDDEN_TERMS_BY_COUNTRY = {
     "kr": [
-        "japanese", "japan", "samurai", "kimono", "katana", "kabuto", "torii", "hinomaru",
-        "chinese", "china", "qing", "manchu", "pigtail", "pagoda",
-        "flag", "flags", "taegeukgi", "banner", "banners",
+        "japanese", "japan", "samurai", "kimono", "katana", "kabuto", "torii", "shogun", "edo",
+        "chinese", "china", "qing", "manchu", "ming", "pigtail", "queue", "pagoda", "mandarin",
     ],
     "jp": [
-        "korean", "korea", "joseon", "hanbok", "gat", "taegeukgi",
+        "korean", "korea", "joseon", "hanbok", "gat", "dancheong",
         "chinese", "china", "qing", "manchu", "pigtail",
-        "flag", "flags", "rising sun",
     ],
+    "fr": ["japanese", "korean", "chinese", "egyptian"],
+    "eg": ["japanese", "korean", "chinese", "roman", "medieval", "neon", "sci-fi"],
 }
 
 
@@ -261,13 +266,13 @@ def verify_image_with_gemini_vision(
     except Exception as exc:
         return False, f"invalid_bytes: {exc}"
 
-    qa_prompt = f"""You are a strict museum historical fact-checker inspecting an image for a Korean history app.
+    qa_prompt = f"""You are a strict museum historical fact-checker inspecting an image for a world history app.
 Target: Country={country_name} ({country_id}), Year={year}, Event={title}, Slide={slide.get('headline', '')} - {strip_markup(slide.get('body', ''))}
 Source type: {source_type}
 
 INSTANT FAIL if:
-1. Wrong country's flag (especially Japanese Hinomaru / red circle on white flag in a Korean scene).
-2. Cultural contamination (Japanese kimono/samurai/torii or Chinese Qing pigtail in Korean scene; modern clothing in pre-1900 era).
+1. Wrong country's flag (especially Japanese Hinomaru / red circle on white flag in a Korean scene, or wrong flag for {country_name}).
+2. Cultural or era contamination (clothing/armor/architecture from a different country or modern clothing in pre-1900 era).
 3. Garbled gibberish text, severe AI deformity, or completely unrelated image.
 
 Respond ONLY in valid JSON: {{"pass": true, "score": 8, "fatal_error": false, "reason": "short Korean reason"}}"""
@@ -348,7 +353,8 @@ def sanitize_positive_prompt(prompt: str, country_id: str) -> str:
         prompt or "",
         flags=re.IGNORECASE,
     )
-    for bad in FORBIDDEN_TERMS_BY_COUNTRY.get(country_id, []):
+    forbidden = list(DEFAULT_FORBIDDEN_TERMS) + list(FORBIDDEN_TERMS_BY_COUNTRY.get(country_id, []))
+    for bad in forbidden:
         cleaned = re.sub(rf"\b{re.escape(bad)}\b", " ", cleaned, flags=re.IGNORECASE)
     return re.sub(r"\s+", " ", cleaned).strip(" ,.;")
 
