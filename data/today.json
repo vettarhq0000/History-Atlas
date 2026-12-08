@@ -15,7 +15,7 @@
       "body": "컴퓨터가 아직 방 한 칸을 다 차지하고 구멍 뚫린 종이 카드로 코딩하던 시절, 공학자 더글러스 엥겔바트가 무대에 올랐습니다. ~~당시 관객들 표정은 아마 외계인 보는 느낌이었을 겁니다.~~ 이날 발표는 훗날 '모든 데모의 어머니(The Mother of All Demos)'라는 전설적인 별명을 얻게 됩니다.",
       "tmi": "실제로 샌프란시스코 강당에 모인 엔지니어 약 1,000명이 기립 박수를 보냈습니다.",
       "style": "cinematic",
-      "image": "",
+      "image": "assets/cards/today_1.webp?v=202612090321",
       "image_prompt": "1968 San Francisco auditorium stage, engineer sitting at futuristic vintage computer console with huge projection screen behind him, historical cinematic film still, realistic period costume, dramatic lighting, no text"
     },
     {
@@ -25,7 +25,7 @@
       "body": "엥겔바트가 화면 위 커서를 쓱쓱 움직이자 객석이 술렁였습니다. 손에 쥔 건 나무 껍데기에 빨간 버튼 하나, 그리고 선이 꼬리처럼 뒤로 삐져나온 장치였죠. ~~선 모양이 진짜 생쥐 꼬리 같아서 마우스라고 불렀다는 건 팩트입니다.~~",
       "tmi": "당시 시제품 마우스는 특허가 너무 일찍 만료되는 바람에 엥겔바트는 로열티를 거의 못 챙겼습니다.",
       "style": "illustration",
-      "image": "",
+      "image": "assets/cards/today_2.webp?v=202612090321",
       "image_prompt": "Cute wooden computer mouse prototype from 1968 with one red button and trailing wire on a vintage desk, warm storybook editorial illustration, charming detail, soft lighting, no text"
     },
     {
@@ -35,7 +35,7 @@
       "body": "마우스는 시작에 불과했습니다. 하이퍼텍스트 링크 클릭, 워드프로세서 실시간 공동 편집, 심지어 50km 떨어진 연구실 동료와의 **실시간 화상회의**까지 생방송으로 시연했습니다. 지금 우리가 매일 쓰는 구글 독스·줌·웹브라우저의 원형이 1968년에 이미 다 돌아가고 있었던 셈입니다.",
       "tmi": "시연 중 네트워크가 끊길까 봐 연구팀이 마이크로파 안테나를 건물 옥상에 직접 세워 연결했습니다.",
       "style": "cinematic",
-      "image": "",
+      "image": "assets/cards/today_3.webp?v=202612090321",
       "image_prompt": "Split-screen black and white CRT display showing early 1968 video conference call and hypertext document editing in a dimly lit engineering hall, historical cinematic film still, dramatic lighting, no text"
     },
     {
@@ -45,7 +45,7 @@
       "body": "아이러니하게도 이 기술이 너무 시대를 앞서간 탓에 상용화까지는 10년 넘게 걸렸습니다. 하지만 이날 객석에 앉아 있던 젊은 개발자들이 제록스 파크와 애플로 흩어지면서 오늘날의 PC와 스마트폰 시대가 열렸습니다. ~~결국 역사상 가장 위대한 스포일러였던 셈이죠.~~",
       "tmi": "이 발표 직후 1969년 아파넷(인터넷의 시초)의 첫 메시지가 전송된 두 번째 노드가 바로 엥겔바트의 연구실이었습니다.",
       "style": "illustration",
-      "image": "",
+      "image": "assets/cards/today_4.webp?v=202612090321",
       "image_prompt": "Glowing trail of light connecting a 1968 vintage wooden mouse to modern laptops, smartphones, and floating browser windows in a cozy studio, warm storybook editorial illustration, soft lighting, no text"
     }
   ]
