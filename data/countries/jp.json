@@ -1,0 +1,106 @@
+{
+  "country_id": "jp",
+  "country_name": "일본",
+  "flag": "🇯🇵",
+  "era_summary": "전국시대의 대격돌부터 에도 막부와 근대화까지",
+  "events": [
+    {
+      "id": "jp-1600",
+      "year": "1600년",
+      "era": "아즈치모모야마 말기",
+      "title": "단 6시간 만에 천하의 주인이 바뀐 세키가하라 전투",
+      "summary": "도쿠가와 이에야스 vs 이시다 미쓰나리, 눈치 싸움과 배신이 폭발한 전국시대 최종 결전.",
+      "slides": [
+        {
+          "slide_no": 1,
+          "badge": "도입",
+          "headline": "안개 낀 분지에 모인 16만 대군",
+          "body": "도요토미 히데요시 사후, 일본 열도는 동군(도쿠가와 이에야스)과 서군(이시다 미쓰나리)으로 쫙 갈라집니다. 1600년 10월 21일, 짙은 안개가 걷히자마자 양측 합계 16만 명이 넘는 무사들이 세키가하라 분지에서 정면 충돌했습니다.",
+          "tmi": "실제 전투는 오전 8시경 시작해 오후 2시쯤 끝났습니다. ~~스케일에 비해 의외로 칼퇴(?)한 결전이었습니다.~~",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "1600 Battle of Sekigahara misty valley in Japan with thousands of samurai banners and armored warriors at dawn, historical cinematic film still, dramatic lighting, no text"
+        },
+        {
+          "slide_no": 2,
+          "badge": "전개",
+          "headline": "초반엔 서군이 이기고 있었는데…",
+          "body": "의외로 초반 전황은 서군이 우세했습니다. 이시다 미쓰나리가 지형상 유리한 고지를 선점했고, 우키타 히데이에와 오타니 요시쓰구 같은 맹장들이 동군을 거세게 몰아붙였죠. 그런데 서군 핵심 병력 일부가 이상하게도 꼼짝도 안 하고 산 위에서 구경만 하고 있었습니다.",
+          "tmi": "산 위에서 도시락 먹으며 구경했다는 '재상님의 빈 도시락' 일화로 유명한 모리 히데모토 부대도 이때 움직이지 않았습니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Samurai commanders sitting peacefully on an autumn hillside looking down at a distant valley while eating bento boxes, warm storybook editorial illustration, soft lighting, no text"
+        },
+        {
+          "slide_no": 3,
+          "badge": "결정적 장면",
+          "headline": "고바야카와 히데아키의 배신, 판이 뒤집히다",
+          "body": "동군에 내통하고도 망설이던 19세 젊은 장수 고바야카와 히데아키. 참다못한 이에야스가 고바야카와 진영을 향해 위협용 조총 사격을 날리자, 화들짝 놀란 고바야카와가 1만 5천 병력을 이끌고 아군(서군) 옆구리를 들이박아 버립니다.",
+          "tmi": "이 한 번의 배신으로 서군 진영이 도미노처럼 붕괴하며 승패가 순식간에 갈렸습니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "Samurai cavalry charging downhill through autumn mist and smoke in feudal Japan, historical cinematic film still, realistic samurai armor, dramatic lighting, no text"
+        },
+        {
+          "slide_no": 4,
+          "badge": "후일담",
+          "headline": "260년 에도 막부 평화 시대의 개막",
+          "body": "승리한 도쿠가와 이에야스는 3년 뒤 정이대장군에 올라 에도 막부를 엽니다. 100년 넘게 칼부림이 끊이지 않던 전국시대가 막을 내렸고, 그 중심지였던 에도는 훗날 인구 100만 대도시 도쿄로 성장하게 됩니다.",
+          "tmi": "오사카성 천수각은 이후 1615년 오사카 여름의 진에서 불탔다가 현대에 복원된 모습으로 남아있습니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Peaceful Edo period Japanese castle town with teal tiled rooftops, lantern streets, and Mount Fuji in the distance, warm storybook editorial illustration, soft lighting, no text"
+        }
+      ]
+    },
+    {
+      "id": "jp-1868",
+      "year": "1868년",
+      "era": "근대 개막",
+      "title": "사무라이 시대를 끝낸 메이지 유신",
+      "summary": "흑선 내항의 충격 이후 15년 만에 봉건 국가에서 근대 제국으로 급선회한 대격변.",
+      "slides": [
+        {
+          "slide_no": 1,
+          "badge": "도입",
+          "headline": "검은 철갑선이 쏘아 올린 충격파",
+          "body": "200년 넘게 문을 걸어 잠그고 있던 일본 앞바다에 1853년 미국 페리 제독의 증기선 '흑선'이 나타납니다. 나무 배만 보던 사람들 눈에는 검은 연기를 뿜는 괴물처럼 보였죠. ~~이 사건 하나로 에도 막부의 권위가 와르르 무너집니다.~~",
+          "tmi": "당시 일본인들은 흑선의 웅장함에 놀라 '태평의 잠을 깨우는 상희선(증기선), 겨우 네 척에 밤잠을 설친다'는 풍자시를 지었습니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "19th century American black steamships anchored off the coast of Edo Bay Japan with samurai watching from shore, historical cinematic film still, dramatic lighting, no text"
+        },
+        {
+          "slide_no": 2,
+          "badge": "전개",
+          "headline": "원수였던 사쓰마와 조슈의 깜짝 동맹",
+          "body": "막부를 무너뜨리려던 지방 세력 사쓰마 번과 조슈 번은 원래 서로 죽일 듯이 싸우던 원수 사이였습니다. 이때 중간에서 사카모토 료마가 기가 막히게 중재해 '삿초 동맹'을 성사시키면서 역사의 급물살이 시작됩니다.",
+          "tmi": "막부 마지막 쇼군 도쿠가와 요시노부는 전면 내전을 피하기 위해 스스로 정권을 천황에게 돌려주는 '대정봉환'을 택했습니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Two traditional Japanese samurai leaders shaking hands inside a warm wooden tea house with sliding shoji screens, warm storybook editorial illustration, soft lighting, no text"
+        },
+        {
+          "slide_no": 3,
+          "badge": "결정적 장면",
+          "headline": "상투 자르고 양복 입고, 철도가 달리다",
+          "body": "1868년 메이지 신정부가 출범하자 일본은 광속으로 서구 문물을 흡수합니다. 신분제 폐지, 단발령, 징병제가 줄줄이 시행되었고 1872년에는 도쿄 신바시~요코하마 구간에 첫 증기기관차가 개통되었습니다.",
+          "tmi": "단발령 초창기엔 서양식 머리가 어색해서 기모노에 중절모만 얹고 다니는 혼종 패션이 대유행했습니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "1872 Shinbashi railway station in Tokyo with first steam locomotive, crowd wearing mix of traditional kimono and Victorian suits, historical cinematic film still, no text"
+        },
+        {
+          "slide_no": 4,
+          "badge": "여담",
+          "headline": "돈까스와 카레라이스의 탄생 비화",
+          "body": "메이지 정부는 서양인처럼 체격을 키우겠다며 오랫동안 금지되었던 육식을 적극 장려했습니다. 이 과정에서 서양 커틀릿이 일본식으로 변형된 '돈까스'와 해군 식단으로 자리 잡은 '일본식 카레'가 탄생했습니다. ~~근대화가 남긴 가장 맛있는 유산일지도 모릅니다.~~",
+          "tmi": "당시 메이지 천황이 직접 쇠고기를 먹는다는 뉴스가 신문에 대서특필될 정도였습니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Cozy Meiji era Western-style Yoshoku restaurant in Tokyo serving golden crispy pork cutlet and curry on vintage porcelain plates, warm storybook editorial illustration, no text"
+        }
+      ]
+    }
+  ]
+}

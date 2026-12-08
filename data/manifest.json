@@ -1,0 +1,47 @@
+{
+  "project": "History Atlas",
+  "github_repo": "",
+  "today_feed": "data/today.json",
+  "countries": [
+    {
+      "id": "kr",
+      "name": "대한민국",
+      "flag": "🇰🇷",
+      "subtitle": "경복궁 · N서울타워 · 롯데월드타워",
+      "lat": 37.5665,
+      "lng": 126.978,
+      "model": "assets/models/kr.glb",
+      "data": "data/countries/kr.json"
+    },
+    {
+      "id": "jp",
+      "name": "일본",
+      "flag": "🇯🇵",
+      "subtitle": "오사카성 · 도쿄타워 · 회전 대관람차",
+      "lat": 35.6762,
+      "lng": 139.6503,
+      "model": "assets/models/jp.glb",
+      "data": "data/countries/jp.json"
+    },
+    {
+      "id": "fr",
+      "name": "프랑스",
+      "flag": "🇫🇷",
+      "subtitle": "에펠탑 · 개선문 · 센강 바토무슈",
+      "lat": 48.8566,
+      "lng": 2.3522,
+      "model": "assets/models/fr.glb",
+      "data": "data/countries/fr.json"
+    },
+    {
+      "id": "eg",
+      "name": "이집트",
+      "flag": "🇪🇬",
+      "subtitle": "기자 피라미드 · 대스핑크스 · 나일강 펠루카",
+      "lat": 30.0444,
+      "lng": 31.2357,
+      "model": "assets/models/eg.glb",
+      "data": "data/countries/eg.json"
+    }
+  ]
+}

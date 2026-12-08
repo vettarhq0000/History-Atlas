@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>히스토리 아틀라스 | History Atlas</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-space: #050a14;
+      --bg-studio: linear-gradient(180deg, #cbe6ff 0%, #e7f4ff 55%, #f3f9ff 100%);
+      --glass-dark: rgba(12, 19, 34, 0.72);
+      --glass-light: rgba(255, 255, 255, 0.86);
+      --border-dark: rgba(255, 255, 255, 0.14);
+      --border-light: rgba(15, 23, 42, 0.1);
+      --accent: #3b82f6;
+      --accent-warm: #f59e0b;
+      --text-light: #f8fafc;
+      --text-dark: #0f172a;
+      --text-muted: #64748b;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-space);
+      color: var(--text-light);
+      user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      transition: background 0.6s ease;
+      background: radial-gradient(circle at 50% 45%, #0d1b33 0%, #050a14 75%);
+    }
+
+    #canvas-container.diorama-mode {
+      background: var(--bg-studio);
+    }
+
+    /* Floating Country Labels on Globe */
+    #globe-labels {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .globe-pin {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(10, 17, 32, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .globe-pin:hover, .globe-pin:active {
+      transform: translate(-50%, -108%) scale(1.06);
+      background: rgba(59, 130, 246, 0.92);
+      border-color: rgba(255, 255, 255, 0.6);
+    }
+
+    .globe-pin::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #60a5fa;
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.35);
+    }
+
+    /* Top Minimal Header */
+    .top-bar {
+      position: fixed;
+      top: calc(14px + var(--safe-top));
+      left: 16px;
+      right: 16px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .top-bar > * {
+      pointer-events: auto;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--glass-dark);
+      border: 1px solid var(--border-dark);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-pill.light {
+      background: var(--glass-light);
+      border-color: var(--border-light);
+      color: var(--text-dark);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-light);
+      background: var(--glass-light);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text-dark);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.1);
+      transition: transform 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Depth 1: Clean Floating Action Buttons (No blocking bottom bar!) */
+    #globe-fab-group {
+      position: fixed;
+      bottom: calc(20px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      gap: 10px;
+      width: max-content;
+      max-width: calc(100vw - 24px);
+    }
+
+    .fab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      transition: transform 0.18s ease, background 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .fab-btn.primary {
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+      border-color: rgba(191, 219, 254, 0.45);
+    }
+
+    .fab-btn:active {
+      transform: scale(0.95);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Model Badge in Diorama Mode */
+    #model-status-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      color: #334155;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Country Picker Popup Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(2, 6, 23, 0.6);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+      padding-bottom: calc(16px + var(--safe-bottom));
+      animation: fadeIn 0.2s ease;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .country-modal {
+      width: 100%;
+      max-width: 440px;
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .close-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .country-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .country-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #fff;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .country-item:active {
+      transform: scale(0.98);
+      background: rgba(59, 130, 246, 0.22);
+    }
+
+    .country-item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .country-flag {
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .country-name {
+      font-size: 15px;
+      font-weight: 700;
+      display: block;
+    }
+
+    .country-sub {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 2px;
+      display: block;
+    }
+
+    /* Depth 2: Swipeable Bottom Sheet & Collapsed Pill */
+    #diorama-sheet {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%) translateY(0);
+      width: 100%;
+      max-width: 560px;
+      max-height: 52vh;
+      z-index: 25;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: var(--text-dark);
+      border-radius: 26px 26px 0 0;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 -10px 40px rgba(15, 23, 42, 0.14);
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(14px + var(--safe-bottom));
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      touch-action: pan-y;
+    }
+
+    #diorama-sheet.collapsed {
+      transform: translateX(-50%) translateY(115%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .sheet-handle-area {
+      padding: 12px 0 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .sheet-handle {
+      width: 44px;
+      height: 5px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+
+    .sheet-hint {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 5px;
+    }
+
+    .sheet-header {
+      padding: 0 20px 12px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sheet-subtitle {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .sheet-collapse-btn {
+      border: none;
+      background: #e2e8f0;
+      color: #334155;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .event-list {
+      overflow-y: auto;
+      padding: 12px 16px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .event-card-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .event-card-item:active {
+      transform: scale(0.985);
+      border-color: var(--accent);
+    }
+
+    .event-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .year-chip {
+      background: #eff6ff;
+      color: #2563eb;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .era-chip {
+      color: #64748b;
+    }
+
+    .event-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.35;
+    }
+
+    .event-summary {
+      font-size: 12.5px;
+      color: #475569;
+      line-height: 1.45;
+    }
+
+    /* Collapsed Pill Button */
+    #sheet-pill-btn {
+      position: fixed;
+      bottom: calc(20px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 26;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: rgba(15, 23, 42, 0.88);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      animation: popIn 0.22s ease;
+    }
+
+    /* Depth 3: Horizontal Swipe Card News Viewer */
+    #cardnews-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(12px + var(--safe-top)) 0 calc(16px + var(--safe-bottom));
+      animation: fadeIn 0.2s ease;
+    }
+
+    .viewer-topbar {
+      width: 100%;
+      max-width: 460px;
+      padding: 0 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .viewer-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #93c5fd;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .progress-bars {
+      width: 100%;
+      max-width: 460px;
+      padding: 0 16px 12px;
+      display: flex;
+      gap: 5px;
+    }
+
+    .progress-seg {
+      flex: 1;
+      height: 3.5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      transition: background 0.25s ease;
+    }
+
+    .progress-seg.active {
+      background: #60a5fa;
+    }
+
+    .slides-viewport {
+      width: 100%;
+      max-width: 460px;
+      flex: 1;
+      max-height: 700px;
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding: 0 16px;
+      gap: 14px;
+    }
+
+    .slides-viewport::-webkit-scrollbar {
+      display: none;
+    }
+
+    .news-slide {
+      flex: 0 0 100%;
+      scroll-snap-align: center;
+      background: #111827;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .slide-visual {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #1e293b;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .slide-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .visual-placeholder {
+      width: 100%;
+      height: 100%;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      position: relative;
+    }
+
+    .visual-placeholder.cinematic {
+      background: linear-gradient(145deg, #0f172a 0%, #1e293b 45%, #451a03 100%);
+    }
+
+    .visual-placeholder.illustration {
+      background: linear-gradient(145deg, #1e3a5f 0%, #2b5876 50%, #f59e0b 140%);
+    }
+
+    .placeholder-emoji {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      font-size: 42px;
+      opacity: 0.35;
+    }
+
+    .placeholder-caption {
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.72);
+      line-height: 1.4;
+      background: rgba(0, 0, 0, 0.36);
+      padding: 8px 10px;
+      border-radius: 10px;
+      backdrop-filter: blur(4px);
+    }
+
+    .style-pill {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 2;
+    }
+
+    .style-pill.cinematic {
+      background: rgba(15, 23, 42, 0.78);
+      color: #fde68a;
+      border: 1px solid rgba(253, 230, 138, 0.35);
+    }
+
+    .style-pill.illustration {
+      background: rgba(255, 255, 255, 0.88);
+      color: #1e3a8a;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+
+    .slide-content {
+      flex: 1;
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .slide-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .slide-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(59, 130, 246, 0.22);
+      color: #93c5fd;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .slide-num {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 700;
+    }
+
+    .slide-headline {
+      margin: 0 0 10px;
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.35;
+      color: #f8fafc;
+      letter-spacing: -0.02em;
+    }
+
+    .slide-body {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.68;
+      color: #cbd5e1;
+      word-break: keep-all;
+    }
+
+    .namu-del {
+      color: #94a3b8;
+      text-decoration: line-through;
+      text-decoration-color: rgba(148, 163, 184, 0.8);
+      font-size: 0.94em;
+    }
+
+    .tmi-box {
+      margin-top: 14px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.12);
+      border-left: 3px solid #f59e0b;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #fde68a;
+    }
+
+    .wiki-actions {
+      margin-top: auto;
+      padding-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .wiki-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 11px 10px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .wiki-btn.json {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .wiki-btn.pr {
+      background: #2563eb;
+      color: #fff;
+      border: 1px solid rgba(147, 197, 253, 0.4);
+    }
+
+    .viewer-nav-footer {
+      width: 100%;
+      max-width: 460px;
+      padding: 12px 16px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .nav-arrow-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-arrow-btn:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes popIn {
+      from { transform: translateX(-50%) scale(0.9); opacity: 0; }
+      to { transform: translateX(-50%) scale(1); opacity: 1; }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 3D WebGL Canvas -->
+  <div id="canvas-container"></div>
+
+  <!-- Depth 1: Globe Pin Labels -->
+  <div id="globe-labels"></div>
+
+  <!-- Top Bar -->
+  <header class="top-bar">
+    <div id="brand-badge" class="brand-pill">
+      <span>🧭</span>
+      <span>History Atlas</span>
+    </div>
+
+    <button id="back-to-globe-btn" class="icon-btn hidden">
+      <span>←</span>
+      <span>지구본으로</span>
+    </button>
+
+    <div id="model-status-badge" class="hidden">3D 디오라마</div>
+  </header>
+
+  <!-- Depth 1: Clean Floating Buttons -->
+  <div id="globe-fab-group">
+    <button id="today-history-btn" class="fab-btn primary">
+      <span>📅</span>
+      <span id="today-btn-label">12월 9일 오늘의 역사</span>
+    </button>
+    <button id="country-picker-btn" class="fab-btn">
+      <span>🗺️</span>
+      <span>국가 바로가기</span>
+    </button>
+  </div>
+
+  <!-- Country Picker Popup -->
+  <div id="country-modal-backdrop" class="modal-backdrop hidden">
+    <div class="country-modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 class="modal-title">🗺️ 탐험할 국가 선택</h2>
+        <button id="close-country-modal" class="close-circle" aria-label="닫기">✕</button>
+      </div>
+      <div id="country-modal-list" class="country-grid"></div>
+    </div>
+  </div>
+
+  <!-- Depth 2: Swipeable Bottom Sheet -->
+  <section id="diorama-sheet" class="hidden">
+    <div id="sheet-handle-area" class="sheet-handle-area">
+      <div class="sheet-handle"></div>
+      <span class="sheet-hint">아래로 스와이프해 3D 디오라마 전체 보기</span>
+    </div>
+    <div class="sheet-header">
+      <div>
+        <h2 id="sheet-country-title" class="sheet-title">🇰🇷 대한민국</h2>
+        <p id="sheet-country-sub" class="sheet-subtitle"></p>
+      </div>
+      <button id="collapse-sheet-btn" class="sheet-collapse-btn">접기 ▼</button>
+    </div>
+    <div id="sheet-event-list" class="event-list"></div>
+  </section>
+
+  <!-- Depth 2: Collapsed Pill -->
+  <button id="sheet-pill-btn" class="hidden">
+    <span>📜</span>
+    <span id="pill-label">연대기 카드뉴스 펼치기</span>
+    <span>▲</span>
+  </button>
+
+  <!-- Depth 3: Horizontal Swipe Card News Overlay -->
+  <div id="cardnews-overlay" class="hidden">
+    <div class="viewer-topbar">
+      <span id="viewer-topic-label" class="viewer-label">오늘의 역사</span>
+      <button id="close-cardnews-btn" class="close-circle" aria-label="닫기">✕</button>
+    </div>
+    <div id="progress-bars" class="progress-bars"></div>
+    <div id="slides-viewport" class="slides-viewport"></div>
+    <div class="viewer-nav-footer">
+      <button id="prev-slide-btn" class="nav-arrow-btn">◀ 이전</button>
+      <span>좌우로 스와이프하세요</span>
+      <button id="next-slide-btn" class="nav-arrow-btn">다음 ▶</button>
+    </div>
+  </div>
+
+  <!-- Embedded Fallback Data (for local file:// testing before GitHub Pages deploy) -->
+  <script id="fallback-data" type="application/json">{"manifest": {"project": "History Atlas", "github_repo": "", "today_feed": "data/today.json", "countries": [{"id": "kr", "name": "대한민국", "flag": "🇰🇷", "subtitle": "경복궁 · N서울타워 · 롯데월드타워", "lat": 37.5665, "lng": 126.978, "model": "assets/models/kr.glb", "data": "data/countries/kr.json"}, {"id": "jp", "name": "일본", "flag": "🇯🇵", "subtitle": "오사카성 · 도쿄타워 · 회전 대관람차", "lat": 35.6762, "lng": 139.6503, "model": "assets/models/jp.glb", "data": "data/countries/jp.json"}, {"id": "fr", "name": "프랑스", "flag": "🇫🇷", "subtitle": "에펠탑 · 개선문 · 센강 바토무슈", "lat": 48.8566, "lng": 2.3522, "model": "assets/models/fr.glb", "data": "data/countries/fr.json"}, {"id": "eg", "name": "이집트", "flag": "🇪🇬", "subtitle": "기자 피라미드 · 대스핑크스 · 나일강 펠루카", "lat": 30.0444, "lng": 31.2357, "model": "assets/models/eg.glb", "data": "data/countries/eg.json"}]}, "today": {"id": "today-1209", "date": "12월 9일", "year": 1968, "country_name": "미국 · IT 세계사", "title": "마우스와 화상회의가 하루 만에 공개된 날", "summary": "1968년 12월 9일, 현대 컴퓨팅의 거의 모든 개념이 90분 프레젠테이션 한 번에 쏟아져 나왔다.", "updated_at": "2026-12-09T00:10:00+09:00", "source_wiki": "https://ko.wikipedia.org/wiki/%EB%AA%A8%EB%93%A0_%EB%8D%B0%EB%AA%A8%EC%9D%98_%EC%96%B4%EB%A8%B8%EB%8B%88", "slides": [{"slide_no": 1, "badge": "도입", "headline": "1968년판 스티브 잡스 키노트, 아니 그 이상", "body": "컴퓨터가 아직 방 한 칸을 다 차지하고 구멍 뚫린 종이 카드로 코딩하던 시절, 공학자 더글러스 엥겔바트가 무대에 올랐습니다. ~~당시 관객들 표정은 아마 외계인 보는 느낌이었을 겁니다.~~ 이날 발표는 훗날 '모든 데모의 어머니(The Mother of All Demos)'라는 전설적인 별명을 얻게 됩니다.", "tmi": "실제로 샌프란시스코 강당에 모인 엔지니어 약 1,000명이 기립 박수를 보냈습니다.", "style": "cinematic", "image": "", "image_prompt": "1968 San Francisco auditorium stage, engineer sitting at futuristic vintage computer console with huge projection screen behind him, historical cinematic film still, realistic period costume, dramatic lighting, no text"}, {"slide_no": 2, "badge": "전개", "headline": "나무 상자에 바퀴 달린 '마우스' 최초 등장", "body": "엥겔바트가 화면 위 커서를 쓱쓱 움직이자 객석이 술렁였습니다. 손에 쥔 건 나무 껍데기에 빨간 버튼 하나, 그리고 선이 꼬리처럼 뒤로 삐져나온 장치였죠. ~~선 모양이 진짜 생쥐 꼬리 같아서 마우스라고 불렀다는 건 팩트입니다.~~", "tmi": "당시 시제품 마우스는 특허가 너무 일찍 만료되는 바람에 엥겔바트는 로열티를 거의 못 챙겼습니다.", "style": "illustration", "image": "", "image_prompt": "Cute wooden computer mouse prototype from 1968 with one red button and trailing wire on a vintage desk, warm storybook editorial illustration, charming detail, soft lighting, no text"}, {"slide_no": 3, "badge": "결정적 장면", "headline": "90분 동안 쏟아진 미래 기술 종합선물세트", "body": "마우스는 시작에 불과했습니다. 하이퍼텍스트 링크 클릭, 워드프로세서 실시간 공동 편집, 심지어 50km 떨어진 연구실 동료와의 **실시간 화상회의**까지 생방송으로 시연했습니다. 지금 우리가 매일 쓰는 구글 독스·줌·웹브라우저의 원형이 1968년에 이미 다 돌아가고 있었던 셈입니다.", "tmi": "시연 중 네트워크가 끊길까 봐 연구팀이 마이크로파 안테나를 건물 옥상에 직접 세워 연결했습니다.", "style": "cinematic", "image": "", "image_prompt": "Split-screen black and white CRT display showing early 1968 video conference call and hypertext document editing in a dimly lit engineering hall, historical cinematic film still, dramatic lighting, no text"}, {"slide_no": 4, "badge": "후일담", "headline": "너무 앞서간 천재와 실리콘밸리의 시작", "body": "아이러니하게도 이 기술이 너무 시대를 앞서간 탓에 상용화까지는 10년 넘게 걸렸습니다. 하지만 이날 객석에 앉아 있던 젊은 개발자들이 제록스 파크와 애플로 흩어지면서 오늘날의 PC와 스마트폰 시대가 열렸습니다. ~~결국 역사상 가장 위대한 스포일러였던 셈이죠.~~", "tmi": "이 발표 직후 1969년 아파넷(인터넷의 시초)의 첫 메시지가 전송된 두 번째 노드가 바로 엥겔바트의 연구실이었습니다.", "style": "illustration", "image": "", "image_prompt": "Glowing trail of light connecting a 1968 vintage wooden mouse to modern laptops, smartphones, and floating browser windows in a cozy studio, warm storybook editorial illustration, soft lighting, no text"}]}, "countries": {"kr": {"country_id": "kr", "country_name": "대한민국", "flag": "🇰🇷", "era_summary": "고조선부터 현대 IT 강국까지, 5천 년의 반전 드라마", "events": [{"id": "kr-1443", "year": "1443년", "era": "조선 전기", "title": "세종대왕, '어린 백성'을 위한 극비 프로젝트 완성", "summary": "신하들 몰래 진행하다시피 한 훈민정음 창제와 최만리의 맹렬한 반대상소 사건.", "slides": [{"slide_no": 1, "badge": "도입", "headline": "백성이 글 몰라서 억울하면 안 되잖아?", "body": "조선 초기, 글을 읽고 쓰려면 수천 자나 되는 한자를 외워야 했습니다. 먹고살기도 바쁜 백성들에게 한자는 말 그대로 넘사벽이었죠. 결국 세종대왕이 직접 팔을 걷어붙이고 ~~워라밸을 완전히 포기한 채~~ 누구나 며칠 만에 배울 수 있는 새 문자를 만들기 시작합니다.", "tmi": "세종대왕은 훈민정음 창제 무렵 눈병과 당뇨 합병증으로 시력이 극도로 나빠진 상태였습니다.", "style": "cinematic", "image": "", "image_prompt": "King Sejong working late at night by candlelight in Gyeongbokgung palace with Korean calligraphy brushes and scrolls, historical cinematic film still, realistic Joseon dynasty costume, dramatic lighting, no text"}, {"slide_no": 2, "badge": "전개", "headline": "발음 기관을 그대로 본뜬 공학적 설계", "body": "훈민정음의 가장 소름 돋는 포인트는 과학성입니다. 자음 'ㄱ, ㄴ, ㅁ, ㅅ, ㅇ'은 소리를 낼 때 혀와 입술, 목구멍의 모양을 그대로 본떠 만들었습니다. 여기에 획을 하나씩 더하면 거센소리가 되는 직관적인 모듈 구조였죠. ~~15세기에 이미 UI/UX 설계 만렙을 찍으신 겁니다.~~", "tmi": "언어학계에서는 제작자·제작 연도·제작 원리가 모두 문서(해례본)로 남아있는 유일한 문자로 꼽습니다.", "style": "illustration", "image": "", "image_prompt": "Charming diagram-free editorial illustration of traditional Korean hanji paper, ink brush, and glowing geometric wooden blocks on a scholar desk, warm storybook editorial illustration, soft lighting, no text"}, {"slide_no": 3, "badge": "클라이맥스", "headline": "최만리의 반대상소, 그리고 세종의 사이다 반박", "body": "1444년 집현전 부제학 최만리가 '중화 문명을 버리고 오랑캐가 되려 하느냐'며 거세게 반대 상소를 올립니다. 평소 온화하던 세종대왕도 이때만큼은 제대로 분노해 '너희가 운서(음운학)를 알기나 하느냐!'며 정면으로 논파해 버립니다.", "tmi": "그럼에도 세종은 최만리를 죽이거나 유배 보내지 않고 하루 의금부에 가뒀다가 바로 풀어줬습니다.", "style": "cinematic", "image": "", "image_prompt": "Dramatic royal court debate inside Geunjeongjeon Hall of Gyeongbokgung Palace, Joseon officials kneeling before the throne, historical cinematic film still, realistic period costume, no text"}, {"slide_no": 4, "badge": "여담", "headline": "암클이라 무시받다 세계 최고 문자가 되기까지", "body": "반포 직후 양반들은 '아녀자나 쓰는 쉬운 글(암클)'이라며 은근히 무시했습니다. ~~정작 자기들도 집에서 편지 쓸 땐 한글이 편해서 몰래 썼다고 합니다.~~ 그렇게 백성들의 삶 속에서 살아남은 한글은 오늘날 디지털 키보드 입력 속도 최강자로 거듭났습니다.", "tmi": "훈민정음 해례본은 1940년 안동에서 기적적으로 발견되어 유네스코 세계기록유산에 등재되었습니다.", "style": "illustration", "image": "", "image_prompt": "Peaceful Joseon village marketplace with people smiling and reading paper books under cherry blossom trees, warm storybook editorial illustration, soft lighting, no text"}]}, {"id": "kr-1592", "year": "1592년", "era": "임진왜란", "title": "학익진으로 바다를 뒤집은 한산도 대첩", "summary": "좁은 견내량에서 넓은 한산도 앞바다로 적을 유인해 판을 엎어버린 이순신의 마스터클래스.", "slides": [{"slide_no": 1, "badge": "도입", "headline": "육지가 무너지던 절체절명의 순간", "body": "임진왜란 개전 두 달 만에 한양과 평양이 연달아 함락됩니다. 일본군은 보급로를 확보하기 위해 정예 수군 70여 척을 이끌고 남해로 밀고 내려왔습니다. 만약 바다까지 뚫렸다면 조선의 운명은 그 자리에서 끝날 뻔했습니다.", "tmi": "일본 수군 지휘관 와키자카 야스하루는 원래 육전에서도 손꼽히는 맹장이었습니다.", "style": "cinematic", "image": "", "image_prompt": "Fleet of 16th century Korean Panokseon warships sailing through misty dark blue southern sea at dawn, historical cinematic film still, dramatic lighting, no text"}, {"slide_no": 2, "badge": "전개", "headline": "좁은 골목 말고 넓은 운동장으로 나와라", "body": "이순신 장군은 일본 함대가 좁고 암초가 많은 견내량에 정박한 것을 보고 무리하게 돌격하지 않았습니다. 대신 판옥선 몇 척만 보내 살짝 약 올린 뒤 뒤돌아 도망치는 척 유인했죠. ~~게임으로 치면 완벽한 카이팅 낚시입니다.~~", "tmi": "와키자카는 앞서 육지 용인 전투에서 대승을 거둔 직후라 자신감이 하늘을 찌르고 있었습니다.", "style": "illustration", "image": "", "image_prompt": "Aerial storybook map-style illustration of wooden ships weaving between lush green Korean islands and swirling blue currents, warm editorial illustration, soft lighting, no text"}, {"slide_no": 3, "badge": "결정적 장면", "headline": "학이 날개를 펼치듯, 전설의 학익진 발동", "body": "넓은 한산도 앞바다에 적선이 전부 들어온 순간, 도망치던 조선 함대가 일제히 뱃머리를 돌려 반원형 포위망(학익진)을 펼쳤습니다. 접근전 특화인 일본 배들이 다가오기도 전에 판옥선의 압도적인 화포 화력이 사방에서 쏟아졌습니다.", "tmi": "이 전투에서 일본군 함대 73척 중 59척이 격침되거나 나포되었고, 조선 수군은 단 1척도 잃지 않았습니다.", "style": "cinematic", "image": "", "image_prompt": "Joseon turtle ship and panokseon fleet firing cannons in wide crescent formation across dramatic ocean waves with smoke, historical cinematic film still, no text"}, {"slide_no": 4, "badge": "후일담", "headline": "와키자카의 13일 미역 다이어트(?)", "body": "간신히 목숨만 건진 와키자카는 무인도(김해도)로 도망쳐 무려 13일 동안 미역만 뜯어먹으며 버티다 구조되었다는 기록이 남았습니다. 한산도 대첩 이후 제해권이 완전히 조선으로 넘어가면서 전쟁의 흐름이 뒤바뀌었습니다.", "tmi": "오늘날 한산도 대첩은 살라미스·칼레·트라팔가 해전과 함께 세계 4대 해전 중 하나로 자주 거론됩니다.", "style": "illustration", "image": "", "image_prompt": "Calm golden sunset over Hansando Island sea with peaceful wooden boat silhouettes and seagulls flying overhead, warm storybook editorial illustration, no text"}]}]}, "jp": {"country_id": "jp", "country_name": "일본", "flag": "🇯🇵", "era_summary": "전국시대의 대격돌부터 에도 막부와 근대화까지", "events": [{"id": "jp-1600", "year": "1600년", "era": "아즈치모모야마 말기", "title": "단 6시간 만에 천하의 주인이 바뀐 세키가하라 전투", "summary": "도쿠가와 이에야스 vs 이시다 미쓰나리, 눈치 싸움과 배신이 폭발한 전국시대 최종 결전.", "slides": [{"slide_no": 1, "badge": "도입", "headline": "안개 낀 분지에 모인 16만 대군", "body": "도요토미 히데요시 사후, 일본 열도는 동군(도쿠가와 이에야스)과 서군(이시다 미쓰나리)으로 쫙 갈라집니다. 1600년 10월 21일, 짙은 안개가 걷히자마자 양측 합계 16만 명이 넘는 무사들이 세키가하라 분지에서 정면 충돌했습니다.", "tmi": "실제 전투는 오전 8시경 시작해 오후 2시쯤 끝났습니다. ~~스케일에 비해 의외로 칼퇴(?)한 결전이었습니다.~~", "style": "cinematic", "image": "", "image_prompt": "1600 Battle of Sekigahara misty valley in Japan with thousands of samurai banners and armored warriors at dawn, historical cinematic film still, dramatic lighting, no text"}, {"slide_no": 2, "badge": "전개", "headline": "초반엔 서군이 이기고 있었는데…", "body": "의외로 초반 전황은 서군이 우세했습니다. 이시다 미쓰나리가 지형상 유리한 고지를 선점했고, 우키타 히데이에와 오타니 요시쓰구 같은 맹장들이 동군을 거세게 몰아붙였죠. 그런데 서군 핵심 병력 일부가 이상하게도 꼼짝도 안 하고 산 위에서 구경만 하고 있었습니다.", "tmi": "산 위에서 도시락 먹으며 구경했다는 '재상님의 빈 도시락' 일화로 유명한 모리 히데모토 부대도 이때 움직이지 않았습니다.", "style": "illustration", "image": "", "image_prompt": "Samurai commanders sitting peacefully on an autumn hillside looking down at a distant valley while eating bento boxes, warm storybook editorial illustration, soft lighting, no text"}, {"slide_no": 3, "badge": "결정적 장면", "headline": "고바야카와 히데아키의 배신, 판이 뒤집히다", "body": "동군에 내통하고도 망설이던 19세 젊은 장수 고바야카와 히데아키. 참다못한 이에야스가 고바야카와 진영을 향해 위협용 조총 사격을 날리자, 화들짝 놀란 고바야카와가 1만 5천 병력을 이끌고 아군(서군) 옆구리를 들이박아 버립니다.", "tmi": "이 한 번의 배신으로 서군 진영이 도미노처럼 붕괴하며 승패가 순식간에 갈렸습니다.", "style": "cinematic", "image": "", "image_prompt": "Samurai cavalry charging downhill through autumn mist and smoke in feudal Japan, historical cinematic film still, realistic samurai armor, dramatic lighting, no text"}, {"slide_no": 4, "badge": "후일담", "headline": "260년 에도 막부 평화 시대의 개막", "body": "승리한 도쿠가와 이에야스는 3년 뒤 정이대장군에 올라 에도 막부를 엽니다. 100년 넘게 칼부림이 끊이지 않던 전국시대가 막을 내렸고, 그 중심지였던 에도는 훗날 인구 100만 대도시 도쿄로 성장하게 됩니다.", "tmi": "오사카성 천수각은 이후 1615년 오사카 여름의 진에서 불탔다가 현대에 복원된 모습으로 남아있습니다.", "style": "illustration", "image": "", "image_prompt": "Peaceful Edo period Japanese castle town with teal tiled rooftops, lantern streets, and Mount Fuji in the distance, warm storybook editorial illustration, soft lighting, no text"}]}, {"id": "jp-1868", "year": "1868년", "era": "근대 개막", "title": "사무라이 시대를 끝낸 메이지 유신", "summary": "흑선 내항의 충격 이후 15년 만에 봉건 국가에서 근대 제국으로 급선회한 대격변.", "slides": [{"slide_no": 1, "badge": "도입", "headline": "검은 철갑선이 쏘아 올린 충격파", "body": "200년 넘게 문을 걸어 잠그고 있던 일본 앞바다에 1853년 미국 페리 제독의 증기선 '흑선'이 나타납니다. 나무 배만 보던 사람들 눈에는 검은 연기를 뿜는 괴물처럼 보였죠. ~~이 사건 하나로 에도 막부의 권위가 와르르 무너집니다.~~", "tmi": "당시 일본인들은 흑선의 웅장함에 놀라 '태평의 잠을 깨우는 상희선(증기선), 겨우 네 척에 밤잠을 설친다'는 풍자시를 지었습니다.", "style": "cinematic", "image": "", "image_prompt": "19th century American black steamships anchored off the coast of Edo Bay Japan with samurai watching from shore, historical cinematic film still, dramatic lighting, no text"}, {"slide_no": 2, "badge": "전개", "headline": "원수였던 사쓰마와 조슈의 깜짝 동맹", "body": "막부를 무너뜨리려던 지방 세력 사쓰마 번과 조슈 번은 원래 서로 죽일 듯이 싸우던 원수 사이였습니다. 이때 중간에서 사카모토 료마가 기가 막히게 중재해 '삿초 동맹'을 성사시키면서 역사의 급물살이 시작됩니다.", "tmi": "막부 마지막 쇼군 도쿠가와 요시노부는 전면 내전을 피하기 위해 스스로 정권을 천황에게 돌려주는 '대정봉환'을 택했습니다.", "style": "illustration", "image": "", "image_prompt": "Two traditional Japanese samurai leaders shaking hands inside a warm wooden tea house with sliding shoji screens, warm storybook editorial illustration, soft lighting, no text"}, {"slide_no": 3, "badge": "결정적 장면", "headline": "상투 자르고 양복 입고, 철도가 달리다", "body": "1868년 메이지 신정부가 출범하자 일본은 광속으로 서구 문물을 흡수합니다. 신분제 폐지, 단발령, 징병제가 줄줄이 시행되었고 1872년에는 도쿄 신바시~요코하마 구간에 첫 증기기관차가 개통되었습니다.", "tmi": "단발령 초창기엔 서양식 머리가 어색해서 기모노에 중절모만 얹고 다니는 혼종 패션이 대유행했습니다.", "style": "cinematic", "image": "", "image_prompt": "1872 Shinbashi railway station in Tokyo with first steam locomotive, crowd wearing mix of traditional kimono and Victorian suits, historical cinematic film still, no text"}, {"slide_no": 4, "badge": "여담", "headline": "돈까스와 카레라이스의 탄생 비화", "body": "메이지 정부는 서양인처럼 체격을 키우겠다며 오랫동안 금지되었던 육식을 적극 장려했습니다. 이 과정에서 서양 커틀릿이 일본식으로 변형된 '돈까스'와 해군 식단으로 자리 잡은 '일본식 카레'가 탄생했습니다. ~~근대화가 남긴 가장 맛있는 유산일지도 모릅니다.~~", "tmi": "당시 메이지 천황이 직접 쇠고기를 먹는다는 뉴스가 신문에 대서특필될 정도였습니다.", "style": "illustration", "image": "", "image_prompt": "Cozy Meiji era Western-style Yoshoku restaurant in Tokyo serving golden crispy pork cutlet and curry on vintage porcelain plates, warm storybook editorial illustration, no text"}]}]}, "fr": {"country_id": "fr", "country_name": "프랑스", "flag": "🇫🇷", "era_summary": "시민혁명의 불꽃부터 예술과 낭만의 수도 파리까지", "events": [{"id": "fr-1789", "year": "1789년", "era": "프랑스 대혁명", "title": "빵값 폭등이 왕정을 날려버린 바스티유 습격", "summary": "단 7명의 죄수만 갇혀 있던 요새가 어떻게 근대 민주주의의 상징이 되었을까.", "slides": [{"slide_no": 1, "badge": "도입", "headline": "월급의 80%가 빵값으로 사라지던 1789년", "body": "미국 독립전쟁 지원으로 나랏돈은 바닥났고, 이상기후로 밀 농사까지 망하면서 파리 시민들은 굶주림에 시달렸습니다. 반면 세금은 귀족과 성직자가 아닌 평민(제3신분)만 독박 쓰고 있었죠. 분노 게이지가 이미 폭발 직전이었습니다.", "tmi": "마리 앙투아네트가 '빵이 없으면 케이크를 먹으라'고 했다는 말은 사실 혁명기 악성 루머(가짜뉴스)로 밝혀졌습니다.", "style": "cinematic", "image": "", "image_prompt": "Crowded 1789 cobblestone streets of Paris with angry citizens gathered outside a bakery at dusk, historical cinematic film still, realistic 18th century French clothing, no text"}, {"slide_no": 2, "badge": "전개", "headline": "화약을 찾아 바스티유 감옥으로!", "body": "7월 14일, 국왕 군대가 파리를 진압하러 온다는 소문이 돌자 시민들은 무기를 챙긴 뒤 화약을 얻기 위해 절대왕정의 상징인 바스티유 요새로 몰려갔습니다. ~~사실 정치범을 구출하러 간 게 아니라 화약 창고를 털러 간 게 1차 목적이었습니다.~~", "tmi": "막상 문을 열고 들어가 보니 갇혀 있던 죄수는 위조지폐범 등 단 7명뿐이었습니다.", "style": "cinematic", "image": "", "image_prompt": "Storming of the Bastille fortress in Paris on July 14 1789 with dramatic smoke and tricolor flags rising, historical cinematic film still, dramatic lighting, no text"}, {"slide_no": 3, "badge": "결정적 장면", "headline": "국왕: '반란인가?' 신하: '아닙니다, 혁명입니다'", "body": "바스티유가 함락되었다는 보고를 받은 루이 16세가 '반란이냐(C'est une révolte)?'라고 묻자, 리앙쿠르 공작이 역사상 가장 유명한 대답을 남깁니다. '아닙니다 폐하, 혁명입니다(Non, Sire, c'est une révolution).' 그리고 한 달 뒤 '인간과 시민의 권리 선언'이 발표됩니다.", "tmi": "루이 16세는 7월 14일 일기장에 사냥 성과가 없었다는 뜻으로 딱 한 단어 'Rien(아무 일도 없음)'이라고 적었습니다.", "style": "illustration", "image": "", "image_prompt": "18th century French king writing a tiny single word in a lavish leather diary inside Versailles Palace while storm clouds gather outside, warm storybook editorial illustration, no text"}, {"slide_no": 4, "badge": "여담", "headline": "바스티유 돌멩이로 만든 기념품과 센강의 다리", "body": "시민들은 바스티유 요새를 벽돌 하나 남기지 않고 뜯어냈습니다. 이 돌들은 미니어처 기념품으로 팔리기도 했고, 지금도 파리 센강에 놓인 '콩코르드 다리' 상판에 깔려 시민들이 매일 밟고 지나다니고 있습니다.", "tmi": "7월 14일은 지금도 프랑스 최대 국경일(혁명기념일)로 샹젤리제 퍼레이드와 에펠탑 불꽃놀이가 열립니다.", "style": "illustration", "image": "", "image_prompt": "Festive modern Paris evening along the Seine River with fireworks blooming over stone bridges and cheerful people strolling, warm storybook editorial illustration, no text"}]}, {"id": "fr-1889", "year": "1889년", "era": "벨 에포크", "title": "'흉물 철탑' 소리 듣던 에펠탑이 살아남은 사연", "summary": "20년 뒤 철거 예정이었던 임시 구조물이 파리의 영원한 심장이 되기까지.", "slides": [{"slide_no": 1, "badge": "도입", "headline": "파리 예술가 300명의 '결사 반대' 성명서", "body": "1889년 파리 만국박람회를 앞두고 300m 높이의 거대한 철탑 공사가 시작되자, 모파상·뒤마 등 당대 최고 예술가들이 '우아한 파리 하늘을 망치는 흉측한 공장 굴뚝'이라며 집단 반발했습니다. ~~지금 기준으로는 에펠탑 안티 클럽 1기였던 셈입니다.~~", "tmi": "소설가 모파상은 에펠탑이 너무 싫다면서도 정작 매일 에펠탑 레스토랑에서 밥을 먹었습니다. 이유가 '파리에서 에펠탑이 안 보이는 유일한 곳이 탑 안이라서'였다고 하네요.", "style": "illustration", "image": "", "image_prompt": "19th century French writer dining happily inside an iron tower restaurant overlooking romantic Paris rooftops, warm storybook editorial illustration, soft lighting, no text"}, {"slide_no": 2, "badge": "전개", "headline": "18,038개의 철강 부품으로 쌓아 올린 레고", "body": "건축가 귀스타브 에펠은 250만 개의 리벳으로 모든 부품을 밀리미터 단위로 정밀 조립했습니다. 단 2년 2개월 만에 세계 최고 높이(당시 기자 대피라미드의 2배!) 건축물을 사망 사고 단 한 건 없이 완공해 버립니다.", "tmi": "에펠탑은 여름철 열팽창 때문에 겨울보다 키가 최대 15cm까지 더 커집니다.", "style": "cinematic", "image": "", "image_prompt": "1889 construction of the Eiffel Tower rising above 19th century Paris Expo grounds in golden sunlight, historical cinematic film still, realistic period attire, no text"}, {"slide_no": 3, "badge": "결정적 장면", "headline": "철거 위기를 구해낸 뜻밖의 한 수: 무선 안테나", "body": "원래 에펠탑의 수명은 딱 20년이었습니다. 1909년 철거 시한이 다가오자 에펠은 탑 꼭대기에 기상 관측소와 군용 무선 통신 안테나를 달아 '이거 없으면 통신 끊겨요!' 전략을 펼칩니다. 실제로 1차 세계대전에서 독일군 암호 감청에 대활약하며 철거 계획은 영구 백지화됩니다.", "tmi": "에펠은 탑 최상층에 자기만의 비밀 아파트를 만들어 두고 토머스 에디슨 같은 유명 인사만 초대했습니다.", "style": "cinematic", "image": "", "image_prompt": "Top of the Eiffel Tower in early 1900s with vintage radio telegraph antennas sparkling against a twilight Parisian sky, historical cinematic film still, no text"}, {"slide_no": 4, "badge": "여담", "headline": "7년마다 페인트 60톤을 새로 바르는 철의 귀부인", "body": "녹스는 걸 막기 위해 지금도 7년마다 붓으로 일일이 페인트 60톤을 칠합니다. 아래쪽은 진하게, 꼭대기로 갈수록 밝은 톤으로 칠해 하늘과 자연스럽게 이어지게 보이도록 착시 효과까지 계산되어 있죠.", "tmi": "에펠탑은 밤에 반짝이는 조명 연출 자체에 저작권이 걸려 있어 상업적 야간 촬영 시 별도 허가가 필요합니다.", "style": "illustration", "image": "", "image_prompt": "Magical pastel blue sky behind the Eiffel Tower and cruising Bateaux Mouches boat on the Seine River, warm storybook editorial illustration, soft lighting, no text"}]}]}, "eg": {"country_id": "eg", "country_name": "이집트", "flag": "🇪🇬", "era_summary": "인류 최초의 거대 문명과 풀리지 않는 고대의 미스터리", "events": [{"id": "eg-2560bc", "year": "기원전 2560년경", "era": "고왕국 제4왕조", "title": "노예가 아니라 '월급쟁이'가 지은 기자의 대피라미드", "summary": "3,800년 동안 인류 최고 높이 건축물 기록을 독식한 쿠푸왕의 대피라미드 진실.", "slides": [{"slide_no": 1, "badge": "도입", "headline": "2.5톤 돌덩이 230만 개, 오차는 고작 몇 cm", "body": "기원전 2560년경 세워진 쿠푸왕의 대피라미드는 원래 높이 146.6m에 달했습니다. 바퀴 달린 수레조차 보편화되지 않았던 청동기 시대에 사면이 동서남북 정방위와 거의 완벽하게 일치하도록 쌓아 올렸죠. ~~외계인 건축설이 괜히 나오는 게 아닙니다.~~", "tmi": "1889년 에펠탑이 완공되기 전까지 무려 3,800년 넘게 세계 최고층 타이틀을 지켰습니다.", "style": "cinematic", "image": "", "image_prompt": "Ancient Egypt Giza Great Pyramid gleaming in bright white limestone casing with golden capstone under dramatic desert sun, historical cinematic film still, no text"}, {"slide_no": 2, "badge": "전개", "headline": "채찍 맞던 노예? 알고 보니 빵·맥주·고기 받던 숙련공", "body": "영화에서 흔히 보던 '채찍 맞으며 돌 끄는 노예' 이미지는 최신 고고학 발굴로 완전히 뒤집혔습니다. 피라미드 옆 노동자 마을 유적에서 엄청난 양의 소·양 뼈와 맥주 양조장, 의료 치료 흔적까지 쏟아졌거든요. 나일강 범람기에 농사를 못 짓는 농민들을 고용한 일종의 **초대형 국책 일자리 사업**이었습니다.", "tmi": "실제 출근부 파피루스에는 '어머니 미라 제작', '전갈에 물림', '맥주 빚는 날' 같은 유쾌한 결근 사유가 적혀 있습니다.", "style": "illustration", "image": "", "image_prompt": "Cheerful ancient Egyptian builders resting near palm trees sharing freshly baked bread and clay jugs of beer with pyramids in background, warm storybook editorial illustration, no text"}, {"slide_no": 3, "badge": "결정적 장면", "headline": "원래는 황토색이 아니라 눈부신 순백색이었다", "body": "지금 우리가 보는 계단식 황토색 돌덩이는 사실 속살입니다. 완공 당시 피라미드 겉면은 매끈하게 연마된 하얀 투라 석회암으로 덮여 있었고, 맨 꼭대기엔 황금과 은 합금(호박금)이 씌워져 사막 태양빛을 반사하며 빛났습니다.", "tmi": "겉면의 하얀 석회암은 중세 대지진 이후 떨어져 나가 카이로 시내 모스크와 성벽 건축 자재로 재활용되었습니다.", "style": "cinematic", "image": "", "image_prompt": "Felucca wooden sailboats gliding along the Nile River carrying gleaming white limestone blocks toward the Giza plateau at sunset, historical cinematic film still, no text"}, {"slide_no": 4, "badge": "여담", "headline": "클레오파트라는 피라미드보다 아이폰 시대에 더 가깝다", "body": "고대 이집트 역사가 얼마나 어마어마하게 긴지 체감되는 팩트 하나. 기원전 2560년 피라미드 완공부터 클레오파트라(기원전 69년)까지는 약 2,500년 차이이고, 클레오파트라부터 오늘날 스마트폰 시대까지는 약 2,000년 차이입니다. ~~클레오파트라에게도 피라미드는 까마득한 고대 유적이었던 겁니다.~~", "tmi": "피라미드 옆 대스핑크스의 코가 떨어진 건 나폴레옹 포격 때문이 아니라 그보다 수백 년 전 14세기 종교 광신도의 훼손으로 알려져 있습니다.", "style": "illustration", "image": "", "image_prompt": "Whimsical timeline scene showing Great Sphinx and Giza pyramids under starry desert night sky with Nile palm trees, warm storybook editorial illustration, soft lighting, no text"}]}, {"id": "eg-1799", "year": "1799년", "era": "근대 이집트학 개막", "title": "성벽 공사하다 주운 돌덩이, 로제타석 해독 대전", "summary": "1,400년 동안 아무도 못 읽던 이집트 상형문자의 비밀번호를 풀어낸 천재 샹폴리옹.", "slides": [{"slide_no": 1, "badge": "도입", "headline": "요새 벽돌로 쓰려다 발견한 세기의 보물", "body": "1799년 나폴레옹의 이집트 원정군 공병 장교가 라시드(로제타) 마을에서 성벽을 보수하다가 이상한 글자가 빼곡한 검은 화강암 비석을 발견합니다. 똑같은 내용이 고대 상형문자·민중문자·고대 그리스어 3개 국어로 나란히 적혀 있었던 거죠.", "tmi": "그리스어는 학자들이 이미 읽을 줄 알았기 때문에, 말 그대로 우주 최강 '3개 국어 번역 사전'을 주운 셈이었습니다.", "style": "cinematic", "image": "", "image_prompt": "1799 French soldiers in Egypt brushing sand off a large dark carved granite Rosetta Stone inside an old fortress wall, historical cinematic film still, dramatic lighting, no text"}, {"slide_no": 2, "badge": "전개", "headline": "23년간 이어진 영국 vs 프랑스 천재들의 자존심 대결", "body": "비석은 전쟁 끝에 영국 대영박물관으로 넘어가지만, 탁본은 유럽 전역으로 퍼집니다. 영국의 만능 물리학자 토머스 영과 프랑스의 언어 천재 장프랑수아 샹폴리옹이 누가 먼저 암호를 풀지 불꽃 튀는 레이스를 벌였습니다.", "tmi": "샹폴리옹은 10대 시절 이미 라틴어·그리스어·히브리어·아랍어·콥트어 등 10개 이상의 언어를 구사했습니다.", "style": "illustration", "image": "", "image_prompt": "19th century young scholar surrounded by towering stacks of scrolls, magnifying glass, and candlelit sketches of Egyptian bird and eye hieroglyphs, warm storybook editorial illustration, no text"}, {"slide_no": 3, "badge": "결정적 장면", "headline": "'내가 해냈어!' 외치고 그대로 기절한 샹폴리옹", "body": "1822년 9월 14일, 샹폴리옹은 상형문자가 단순 그림문자가 아니라 **소리(표음문자)와 뜻(표의문자)이 섞여 있다**는 결정적 원리를 깨닫고 람세스의 이름을 읽어냅니다. 형의 사무실로 달려가 'Je tiens l'affaire(내가 해냈어)!'라고 소리친 뒤 흥분과 과로로 그대로 쓰러져 5일간 깨어나지 못했습니다.", "tmi": "정작 로제타석에 적힌 내용은 굉장한 신화나 보물 지도가 아니라, 기원전 196년 프톨레마이오스 5세의 세금 감면 칭송 공고문이었습니다. ~~내용은 평범한 세무서 공지였던 셈입니다.~~", "style": "cinematic", "image": "", "image_prompt": "Passionate 1822 French scholar rushing into a sunlit Parisian library holding parchment notes aloft in triumph, historical cinematic film still, period costume, no text"}, {"slide_no": 4, "badge": "여담", "headline": "침묵하던 3천 년 이집트 역사가 말을 걸기 시작하다", "body": "로제타석 해독 덕분에 신전 벽화부터 파라오 무덤, 평범한 시민들의 연애편지와 영수증까지 고대 이집트의 목소리가 1,400년 만에 되살아났습니다. 오늘날 '로제타석'은 어떤 복잡한 비밀을 푸는 결정적 열쇠를 뜻하는 보통명사가 되었습니다.", "tmi": "현재 이집트 정부는 영국 대영박물관에 전시된 로제타석의 반환을 꾸준히 요구하고 있습니다.", "style": "illustration", "image": "", "image_prompt": "Golden glowing ancient Egyptian temple walls coming alive with shimmering storytelling light under a deep blue sky, warm storybook editorial illustration, soft lighting, no text"}]}]}}}</script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    // =========================================================
+    // 1. State & Data Loading (Dynamic Fetch + Local Fallback)
+    // =========================================================
+    const FALLBACK = JSON.parse(document.getElementById('fallback-data').textContent);
+    const state = {
+      mode: 'globe', // 'globe' | 'diorama'
+      manifest: FALLBACK.manifest,
+      todayData: FALLBACK.today,
+      countryCache: { ...FALLBACK.countries },
+      currentCountry: null,
+      currentSlides: [],
+      currentSlideIdx: 0,
+      currentJsonPath: 'data/today.json'
+    };
+
+    async function safeFetchJson(path, fallbackValue) {
+      try {
+        const res = await fetch(path, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+      } catch (err) {
+        return fallbackValue;
+      }
+    }
+
+    function detectGithubRepo() {
+      if (state.manifest?.github_repo) return state.manifest.github_repo;
+      const host = window.location.hostname;
+      if (host.endsWith('.github.io')) {
+        const owner = host.replace('.github.io', '');
+        const seg = window.location.pathname.split('/').filter(Boolean)[0] || 'history-atlas';
+        return `${owner}/${seg}`;
+      }
+      return '';
+    }
+
+    async function initData() {
+      state.manifest = await safeFetchJson('data/manifest.json', FALLBACK.manifest);
+      const todayPath = state.manifest.today_feed || 'data/today.json';
+      state.todayData = await safeFetchJson(todayPath, FALLBACK.today);
+
+      const dateLabel = state.todayData?.date || '오늘';
+      document.getElementById('today-btn-label').textContent = `${dateLabel} 오늘의 역사`;
+
+      buildGlobePins();
+      renderCountryModalList();
+    }
+
+    // =========================================================
+    // 2. Three.js Scene Setup (Shared Renderer, Dual Scenes)
+    // =========================================================
+    const container = document.getElementById('canvas-container');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    container.appendChild(renderer.domElement);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 200);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.enablePan = false;
+
+    const gltfLoader = new GLTFLoader();
+    const textureLoader = new THREE.TextureLoader();
+
+    // --- Globe Scene ---
+    const globeScene = new THREE.Scene();
+    const GLOBE_RADIUS = 2.2;
+    const globeGroup = new THREE.Group();
+    globeScene.add(globeGroup);
+
+    // Stars
+    {
+      const starGeo = new THREE.BufferGeometry();
+      const starVerts = [];
+      for (let i = 0; i < 1200; i++) {
+        const r = 45 + Math.random() * 45;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        starVerts.push(
+          r * Math.sin(phi) * Math.cos(theta),
+          r * Math.sin(phi) * Math.sin(theta),
+          r * Math.cos(phi)
+        );
+      }
+      starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starVerts, 3));
+      const starMat = new THREE.PointsMaterial({ color: 0xe2e8f0, size: 0.16, transparent: true, opacity: 0.78 });
+      globeScene.add(new THREE.Points(starGeo, starMat));
+    }
+
+    // Globe Lighting
+    globeScene.add(new THREE.AmbientLight(0xdbeafe, 0.85));
+    const sunLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    sunLight.position.set(8, 5, 8);
+    globeScene.add(sunLight);
+    const rimLight = new THREE.DirectionalLight(0x60a5fa, 0.75);
+    rimLight.position.set(-7, -3, -6);
+    globeScene.add(rimLight);
+
+    // Procedural fallback Earth texture (used while or if CDN texture fails)
+    function createFallbackEarthTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 256;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 256);
+      grad.addColorStop(0, '#1e3a8a');
+      grad.addColorStop(0.5, '#1d4ed8');
+      grad.addColorStop(1, '#1e3a8a');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 256);
+      ctx.fillStyle = '#2f855a';
+      const blobs = [[110,95,45,35],[145,155,30,40],[265,85,48,30],[285,145,36,42],[375,92,62,36],[425,175,26,20]];
+      blobs.forEach(([x,y,rx,ry]) => {
+        ctx.beginPath();
+        ctx.ellipse(x, y, rx, ry, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const earthMat = new THREE.MeshStandardMaterial({
+      map: createFallbackEarthTexture(),
+      roughness: 0.72,
+      metalness: 0.06,
+      bumpScale: 0.06
+    });
+
+    textureLoader.setCrossOrigin('anonymous');
+    textureLoader.load('https://unpkg.com/three-globe@2.31.1/example/img/earth-blue-marble.jpg', (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      earthMat.map = tex;
+      earthMat.needsUpdate = true;
+    });
+    textureLoader.load('https://unpkg.com/three-globe@2.31.1/example/img/earth-topology.png', (bump) => {
+      earthMat.bumpMap = bump;
+      earthMat.needsUpdate = true;
+    });
+
+    const earthMesh = new THREE.Mesh(new THREE.SphereGeometry(GLOBE_RADIUS, 64, 64), earthMat);
+    globeGroup.add(earthMesh);
+
+    // Cloud layer
+    const cloudMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.22,
+      depthWrite: false
+    });
+    const cloudMesh = new THREE.Mesh(new THREE.SphereGeometry(GLOBE_RADIUS + 0.035, 48, 48), cloudMat);
+    globeGroup.add(cloudMesh);
+    textureLoader.load('https://unpkg.com/three-globe@2.31.1/example/img/earth-clouds.png', (tex) => {
+      cloudMat.map = tex;
+      cloudMat.opacity = 0.42;
+      cloudMat.needsUpdate = true;
+    });
+
+    // Subtle atmosphere halo
+    const atmoMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(GLOBE_RADIUS * 1.045, 48, 48),
+      new THREE.MeshBasicMaterial({
+        color: 0x60a5fa,
+        transparent: true,
+        opacity: 0.14,
+        side: THREE.BackSide
+      })
+    );
+    globeGroup.add(atmoMesh);
+
+    function latLngToVector3(lat, lng, radius = GLOBE_RADIUS) {
+      const phi = (90 - lat) * (Math.PI / 180);
+      const theta = (lng + 180) * (Math.PI / 180);
+      return new THREE.Vector3(
+        -radius * Math.sin(phi) * Math.cos(theta),
+        radius * Math.cos(phi),
+        radius * Math.sin(phi) * Math.sin(theta)
+      );
+    }
+
+    // Pin Elements on Globe
+    const globeLabelsEl = document.getElementById('globe-labels');
+    let pinItems = [];
+
+    function buildGlobePins() {
+      globeLabelsEl.innerHTML = '';
+      pinItems = [];
+      (state.manifest.countries || []).forEach((country) => {
+        const pos = latLngToVector3(country.lat, country.lng, GLOBE_RADIUS + 0.03);
+        const btn = document.createElement('button');
+        btn.className = 'globe-pin';
+        btn.innerHTML = `<span>${country.flag}</span><span>${country.name}</span>`;
+        btn.addEventListener('click', () => enterCountry(country));
+        globeLabelsEl.appendChild(btn);
+        pinItems.push({ country, pos, el: btn });
+      });
+    }
+
+    function updateGlobePins() {
+      if (state.mode !== 'globe') return;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const camDir = new THREE.Vector3();
+      const worldPos = new THREE.Vector3();
+
+      pinItems.forEach((item) => {
+        worldPos.copy(item.pos).applyMatrix4(globeGroup.matrixWorld);
+        camDir.copy(camera.position).normalize();
+        const dot = worldPos.clone().normalize().dot(camDir);
+
+        if (dot < 0.08) {
+          item.el.style.opacity = '0';
+          item.el.style.pointerEvents = 'none';
+          return;
+        }
+
+        const projected = worldPos.clone().project(camera);
+        const x = (projected.x * 0.5 + 0.5) * w;
+        const y = (-projected.y * 0.5 + 0.5) * h;
+        item.el.style.left = `${x}px`;
+        item.el.style.top = `${y}px`;
+        item.el.style.opacity = String(Math.min(1, (dot - 0.08) * 3.2));
+        item.el.style.pointerEvents = 'auto';
+      });
+    }
+
+    // =========================================================
+    // 3. Depth 2: Isometric 3D Diorama Scene + GLTFLoader
+    // =========================================================
+    const dioramaScene = new THREE.Scene();
+
+    // Blender Cycles-inspired soft studio daylight
+    const hemiLight = new THREE.HemisphereLight(0xf0f9ff, 0xbfd7ea, 1.25);
+    dioramaScene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.85);
+    keyLight.position.set(7, 12, 8);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 35;
+    const d = 7;
+    keyLight.shadow.camera.left = -d;
+    keyLight.shadow.camera.right = d;
+    keyLight.shadow.camera.top = d;
+    keyLight.shadow.camera.bottom = -d;
+    keyLight.shadow.bias = -0.0005;
+    dioramaScene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xbae6fd, 0.65);
+    fillLight.position.set(-8, 6, -6);
+    dioramaScene.add(fillLight);
+
+    const dioramaRoot = new THREE.Group();
+    dioramaScene.add(dioramaRoot);
+
+    let animCallbacks = [];
+
+    function clearDiorama() {
+      animCallbacks = [];
+      while (dioramaRoot.children.length > 0) {
+        dioramaRoot.remove(dioramaRoot.children[0]);
+      }
+    }
+
+    // Reusable 3D Miniature Builders
+    function addShadowMesh(parent, geo, mat, x = 0, y = 0, z = 0) {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      parent.add(m);
+      return m;
+    }
+
+    function addRoundTree(parent, x, z, scale = 1, palette = 0x4ade80) {
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      addShadowMesh(g, new THREE.CylinderGeometry(0.06 * scale, 0.08 * scale, 0.28 * scale, 8), new THREE.MeshStandardMaterial({ color: 0x854d0e }), 0, 0.14 * scale, 0);
+      addShadowMesh(g, new THREE.SphereGeometry(0.24 * scale, 12, 12), new THREE.MeshStandardMaterial({ color: palette, roughness: 0.85 }), 0, 0.42 * scale, 0);
+      parent.add(g);
+    }
+
+    function addPalmTree(parent, x, z, scale = 1) {
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      addShadowMesh(g, new THREE.CylinderGeometry(0.05 * scale, 0.09 * scale, 0.72 * scale, 7), new THREE.MeshStandardMaterial({ color: 0x92400e }), 0, 0.36 * scale, 0);
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.8 });
+      for (let i = 0; i < 5; i++) {
+        const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.11 * scale, 0.48 * scale, 5), leafMat);
+        leaf.position.set(0, 0.72 * scale, 0);
+        leaf.rotation.z = Math.PI * 0.38;
+        leaf.rotation.y = (i / 5) * Math.PI * 2;
+        leaf.castShadow = true;
+        g.add(leaf);
+      }
+      parent.add(g);
+    }
+
+    function addFloatingClouds(parent) {
+      const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
+      const coords = [[-2.1, 3.3, -1.6, 0.9], [2.2, 3.7, -1.1, 1.05], [0.2, 4.1, 2.0, 0.8]];
+      coords.forEach(([x, y, z, s], idx) => {
+        const cloud = new THREE.Group();
+        cloud.position.set(x, y, z);
+        addShadowMesh(cloud, new THREE.SphereGeometry(0.32 * s, 12, 12), cloudMat, 0, 0, 0);
+        addShadowMesh(cloud, new THREE.SphereGeometry(0.24 * s, 12, 12), cloudMat, -0.26 * s, -0.05 * s, 0.04);
+        addShadowMesh(cloud, new THREE.SphereGeometry(0.25 * s, 12, 12), cloudMat, 0.28 * s, -0.04 * s, -0.03);
+        parent.add(cloud);
+        animCallbacks.push((t) => {
+          cloud.position.x = x + Math.sin(t * 0.45 + idx * 2.1) * 0.45;
+          cloud.position.y = y + Math.cos(t * 0.7 + idx) * 0.08;
+        });
+      });
+    }
+
+    function buildBaseBlock(parent, topColor = 0xe2e8f0, sideColor = 0xcbd5e1) {
+      // Square diorama slab
+      addShadowMesh(parent, new THREE.BoxGeometry(5.6, 0.42, 5.6), new THREE.MeshStandardMaterial({ color: sideColor, roughness: 0.85 }), 0, -0.21, 0);
+      addShadowMesh(parent, new THREE.BoxGeometry(5.48, 0.06, 5.48), new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.9 }), 0, 0.02, 0);
+    }
+
+    function addRoadAndCrosswalk(parent, axis = 'z', offset = 1.65) {
+      const roadMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.92 });
+      const stripeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.8 });
+      if (axis === 'z') {
+        addShadowMesh(parent, new THREE.BoxGeometry(5.46, 0.04, 0.72), roadMat, 0, 0.045, offset);
+        for (let i = -2; i <= 2; i++) {
+          addShadowMesh(parent, new THREE.BoxGeometry(0.16, 0.045, 0.1), stripeMat, -1.2, 0.05, offset + i * 0.13);
+        }
+      } else {
+        addShadowMesh(parent, new THREE.BoxGeometry(0.72, 0.04, 5.46), roadMat, offset, 0.045, 0);
+      }
+    }
+
+    function addMovingCar(parent, zPos, color, speed, phase = 0) {
+      const car = new THREE.Group();
+      addShadowMesh(car, new THREE.BoxGeometry(0.36, 0.14, 0.2), new THREE.MeshStandardMaterial({ color, roughness: 0.4 }), 0, 0.12, 0);
+      addShadowMesh(car, new THREE.BoxGeometry(0.2, 0.1, 0.18), new THREE.MeshStandardMaterial({ color: 0xe0f2fe }), -0.02, 0.22, 0);
+      car.position.set(0, 0.02, zPos);
+      parent.add(car);
+      animCallbacks.push((t) => {
+        const p = ((t * speed + phase) % 5.0) - 2.5;
+        car.position.x = speed > 0 ? p : -p;
+      });
+    }
+
+    // --- Country Procedural Dioramas (Fallback when .glb is not yet uploaded) ---
+    function buildKoreaDiorama(root) {
+      buildBaseBlock(root, 0xdcfce7, 0x94a3b8);
+      addRoadAndCrosswalk(root, 'z', 1.85);
+      addMovingCar(root, 1.68, 0xef4444, 0.85, 0);
+      addMovingCar(root, 2.02, 0x3b82f6, -0.75, 2.2);
+
+      // Gyeongbokgung Geunjeongjeon (Palace)
+      const palace = new THREE.Group();
+      palace.position.set(-0.75, 0.05, 0.1);
+      addShadowMesh(palace, new THREE.BoxGeometry(2.1, 0.24, 1.7), new THREE.MeshStandardMaterial({ color: 0xe5e7eb }), 0, 0.12, 0);
+      addShadowMesh(palace, new THREE.BoxGeometry(1.75, 0.18, 1.38), new THREE.MeshStandardMaterial({ color: 0xf1f5f9 }), 0, 0.33, 0);
+      addShadowMesh(palace, new THREE.BoxGeometry(1.35, 0.52, 1.0), new THREE.MeshStandardMaterial({ color: 0xb91c1c }), 0, 0.68, 0);
+      addShadowMesh(palace, new THREE.BoxGeometry(1.42, 0.12, 1.06), new THREE.MeshStandardMaterial({ color: 0x15803d }), 0, 0.94, 0);
+      addShadowMesh(palace, new THREE.ConeGeometry(1.18, 0.36, 4), new THREE.MeshStandardMaterial({ color: 0x334155 }), 0, 1.18, 0).rotation.y = Math.PI / 4;
+      addShadowMesh(palace, new THREE.BoxGeometry(0.95, 0.32, 0.68), new THREE.MeshStandardMaterial({ color: 0x991b1b }), 0, 1.36, 0);
+      addShadowMesh(palace, new THREE.ConeGeometry(0.92, 0.38, 4), new THREE.MeshStandardMaterial({ color: 0x1e293b }), 0, 1.68, 0).rotation.y = Math.PI / 4;
+      root.add(palace);
+
+      // N Seoul Tower on Namsan hill
+      addShadowMesh(root, new THREE.ConeGeometry(0.95, 0.72, 12), new THREE.MeshStandardMaterial({ color: 0x4ade80 }), -1.65, 0.38, -1.65);
+      addShadowMesh(root, new THREE.CylinderGeometry(0.07, 0.11, 1.45, 10), new THREE.MeshStandardMaterial({ color: 0xf8fafc }), -1.65, 1.35, -1.65);
+      addShadowMesh(root, new THREE.CylinderGeometry(0.24, 0.2, 0.24, 12), new THREE.MeshStandardMaterial({ color: 0xdc2626 }), -1.65, 1.98, -1.65);
+      addShadowMesh(root, new THREE.CylinderGeometry(0.025, 0.04, 0.52, 8), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }), -1.65, 2.34, -1.65);
+
+      // Lotte World Tower (Tapered glass skyscraper)
+      addShadowMesh(root, new THREE.CylinderGeometry(0.14, 0.42, 3.05, 4), new THREE.MeshStandardMaterial({ color: 0x93c5fd, metalness: 0.35, roughness: 0.2 }), 1.65, 1.56, -1.35).rotation.y = Math.PI / 4;
+
+      // Modern Seoul buildings
+      const bColors = [0xf8fafc, 0xdbeafe, 0xe2e8f0];
+      [[1.75, 0.85, 0.45], [1.15, 0.65, 0.9], [0.45, 0.95, -1.65]].forEach(([x, h, z], i) => {
+        addShadowMesh(root, new THREE.BoxGeometry(0.55, h, 0.55), new THREE.MeshStandardMaterial({ color: bColors[i % 3] }), x, h / 2 + 0.05, z);
+      });
+
+      [[-2.2, 0.8], [-2.1, -0.3], [0.65, 0.95], [2.25, -0.25], [-0.45, -1.85]].forEach(([x, z]) => addRoundTree(root, x, z, 0.95));
+      addFloatingClouds(root);
+    }
+
+    function buildJapanDiorama(root) {
+      buildBaseBlock(root, 0xe0f2fe, 0x94a3b8);
+      addRoadAndCrosswalk(root, 'z', 1.75);
+      addRoadAndCrosswalk(root, 'x', 1.55);
+      addMovingCar(root, 1.58, 0xfbbf24, 0.8, 0.5);
+      addMovingCar(root, 1.92, 0xffffff, -0.9, 1.7);
+
+      // Osaka Castle (Stone base + white walls + teal roofs + gold accents)
+      const castle = new THREE.Group();
+      castle.position.set(-0.95, 0.05, -0.2);
+      addShadowMesh(castle, new THREE.CylinderGeometry(0.85, 1.15, 0.65, 4), new THREE.MeshStandardMaterial({ color: 0x64748b }), 0, 0.32, 0).rotation.y = Math.PI / 4;
+      const tiers = [
+        [1.15, 0.38, 0.84, 1.05],
+        [0.9, 0.34, 1.24, 0.82],
+        [0.64, 0.32, 1.60, 0.62]
+      ];
+      tiers.forEach(([w, h, y, roofR]) => {
+        addShadowMesh(castle, new THREE.BoxGeometry(w, h, w), new THREE.MeshStandardMaterial({ color: 0xf8fafc }), 0, y, 0);
+        addShadowMesh(castle, new THREE.ConeGeometry(roofR, 0.26, 4), new THREE.MeshStandardMaterial({ color: 0x0d9488 }), 0, y + h / 2 + 0.08, 0).rotation.y = Math.PI / 4;
+      });
+      addShadowMesh(castle, new THREE.BoxGeometry(0.32, 0.14, 0.12), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.6 }), 0, 2.02, 0);
+      root.add(castle);
+
+      // Tokyo Tower
+      const tower = new THREE.Group();
+      tower.position.set(1.55, 0.05, -1.45);
+      addShadowMesh(tower, new THREE.CylinderGeometry(0.18, 0.45, 0.9, 4), new THREE.MeshStandardMaterial({ color: 0xef4444 }), 0, 0.45, 0).rotation.y = Math.PI / 4;
+      addShadowMesh(tower, new THREE.CylinderGeometry(0.12, 0.18, 0.7, 4), new THREE.MeshStandardMaterial({ color: 0xffffff }), 0, 1.25, 0).rotation.y = Math.PI / 4;
+      addShadowMesh(tower, new THREE.CylinderGeometry(0.05, 0.12, 0.85, 4), new THREE.MeshStandardMaterial({ color: 0xef4444 }), 0, 2.02, 0).rotation.y = Math.PI / 4;
+      addShadowMesh(tower, new THREE.BoxGeometry(0.34, 0.16, 0.34), new THREE.MeshStandardMaterial({ color: 0xfef2f2 }), 0, 1.15, 0);
+      root.add(tower);
+
+      // Rotating Ferris Wheel
+      const ferrisBase = new THREE.Group();
+      ferrisBase.position.set(0.35, 0.05, -1.65);
+      addShadowMesh(ferrisBase, new THREE.CylinderGeometry(0.05, 0.08, 1.1, 6), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }), -0.18, 0.55, 0).rotation.z = -0.2;
+      addShadowMesh(ferrisBase, new THREE.CylinderGeometry(0.05, 0.08, 1.1, 6), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }), 0.18, 0.55, 0).rotation.z = 0.2;
+
+      const wheel = new THREE.Group();
+      wheel.position.set(0, 1.08, 0.1);
+      addShadowMesh(wheel, new THREE.TorusGeometry(0.72, 0.045, 8, 24), new THREE.MeshStandardMaterial({ color: 0xf8fafc }), 0, 0, 0);
+      const podColors = [0xf43f5e, 0x3b82f6, 0xfbbf24, 0x10b981, 0xa855f7, 0xf97316, 0x06b6d4, 0xec4899];
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        addShadowMesh(wheel, new THREE.BoxGeometry(0.14, 0.14, 0.14), new THREE.MeshStandardMaterial({ color: podColors[i] }), Math.cos(a) * 0.72, Math.sin(a) * 0.72, 0);
+      }
+      ferrisBase.add(wheel);
+      root.add(ferrisBase);
+      animCallbacks.push((t) => { wheel.rotation.z = t * 0.45; });
+
+      // Cherry Blossom & Green Trees
+      [[-2.15, 0.9, 0xf9a8d4], [-1.95, -1.45, 0xf9a8d4], [0.45, 0.75, 0x4ade80], [2.2, 0.3, 0xf9a8d4]].forEach(([x, z, c]) => addRoundTree(root, x, z, 0.95, c));
+      addFloatingClouds(root);
+    }
+
+    function buildFranceDiorama(root) {
+      buildBaseBlock(root, 0xf1f5f9, 0x94a3b8);
+
+      // Seine River strip
+      addShadowMesh(root, new THREE.BoxGeometry(5.48, 0.06, 1.05), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.25, metalness: 0.1 }), 0, 0.04, 1.55);
+
+      // Bateaux Mouches Cruise Boat (animated)
+      const boat = new THREE.Group();
+      addShadowMesh(boat, new THREE.BoxGeometry(0.95, 0.14, 0.3), new THREE.MeshStandardMaterial({ color: 0xffffff }), 0, 0.12, 0);
+      addShadowMesh(boat, new THREE.BoxGeometry(0.68, 0.12, 0.24), new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.85 }), 0, 0.23, 0);
+      boat.position.set(0, 0.03, 1.55);
+      root.add(boat);
+      animCallbacks.push((t) => {
+        boat.position.x = Math.sin(t * 0.42) * 1.9;
+        boat.rotation.y = Math.cos(t * 0.42) > 0 ? 0 : Math.PI;
+      });
+
+      // Eiffel Tower
+      const eiffel = new THREE.Group();
+      eiffel.position.set(-0.9, 0.05, -0.55);
+      const bronze = new THREE.MeshStandardMaterial({ color: 0x92704c, roughness: 0.55, metalness: 0.3 });
+      addShadowMesh(eiffel, new THREE.CylinderGeometry(0.32, 0.65, 0.95, 4), bronze, 0, 0.48, 0).rotation.y = Math.PI / 4;
+      addShadowMesh(eiffel, new THREE.BoxGeometry(0.62, 0.12, 0.62), bronze, 0, 0.95, 0);
+      addShadowMesh(eiffel, new THREE.CylinderGeometry(0.16, 0.3, 0.85, 4), bronze, 0, 1.4, 0).rotation.y = Math.PI / 4;
+      addShadowMesh(eiffel, new THREE.BoxGeometry(0.34, 0.1, 0.34), bronze, 0, 1.82, 0);
+      addShadowMesh(eiffel, new THREE.CylinderGeometry(0.03, 0.14, 1.15, 4), bronze, 0, 2.4, 0).rotation.y = Math.PI / 4;
+      root.add(eiffel);
+
+      // Arc de Triomphe
+      const arc = new THREE.Group();
+      arc.position.set(1.45, 0.05, -0.65);
+      const stone = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.85 });
+      addShadowMesh(arc, new THREE.BoxGeometry(0.32, 0.95, 0.55), stone, -0.34, 0.47, 0);
+      addShadowMesh(arc, new THREE.BoxGeometry(0.32, 0.95, 0.55), stone, 0.34, 0.47, 0);
+      addShadowMesh(arc, new THREE.BoxGeometry(1.05, 0.38, 0.6), stone, 0, 1.05, 0);
+      root.add(arc);
+
+      // Haussmann Apartments
+      [[-2.0, -1.75], [0.55, -1.85], [1.9, 0.4]].forEach(([x, z]) => {
+        addShadowMesh(root, new THREE.BoxGeometry(0.88, 0.72, 0.72), new THREE.MeshStandardMaterial({ color: 0xfef9c3 }), x, 0.41, z);
+        addShadowMesh(root, new THREE.BoxGeometry(0.92, 0.18, 0.76), new THREE.MeshStandardMaterial({ color: 0x475569 }), x, 0.86, z);
+      });
+
+      [[-2.1, 0.45], [-0.05, 0.45], [0.75, 0.45], [-1.85, 2.3], [1.65, 2.3]].forEach(([x, z]) => addRoundTree(root, x, z, 0.9, 0x22c55e));
+      addFloatingClouds(root);
+    }
+
+    function buildEgyptDiorama(root) {
+      buildBaseBlock(root, 0xfde68a, 0xd97706);
+
+      // Nile River
+      addShadowMesh(root, new THREE.BoxGeometry(5.48, 0.06, 1.15), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.28 }), 0, 0.04, 1.65);
+
+      // Felucca Sailboat on Nile (animated)
+      const felucca = new THREE.Group();
+      addShadowMesh(felucca, new THREE.BoxGeometry(0.65, 0.12, 0.22), new THREE.MeshStandardMaterial({ color: 0x92400e }), 0, 0.1, 0);
+      addShadowMesh(felucca, new THREE.ConeGeometry(0.24, 0.65, 3), new THREE.MeshStandardMaterial({ color: 0xfffbeb }), 0.04, 0.44, 0);
+      felucca.position.set(0, 0.03, 1.65);
+      root.add(felucca);
+      animCallbacks.push((t) => {
+        felucca.position.x = Math.sin(t * 0.35) * 1.95;
+        felucca.position.y = 0.03 + Math.sin(t * 2.1) * 0.02;
+      });
+
+      // 3 Great Pyramids of Giza
+      const sandStone = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.85 });
+      const sandLight = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.82 });
+      addShadowMesh(root, new THREE.ConeGeometry(1.35, 1.75, 4), sandStone, -0.7, 0.92, -0.95).rotation.y = Math.PI / 4;
+      addShadowMesh(root, new THREE.ConeGeometry(1.05, 1.38, 4), sandLight, 1.05, 0.74, -1.25).rotation.y = Math.PI / 4;
+      addShadowMesh(root, new THREE.ConeGeometry(0.68, 0.92, 4), sandStone, 1.85, 0.5, -0.15).rotation.y = Math.PI / 4;
+
+      // Great Sphinx
+      const sphinx = new THREE.Group();
+      sphinx.position.set(-1.15, 0.05, 0.45);
+      const sphinxMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.9 });
+      addShadowMesh(sphinx, new THREE.BoxGeometry(0.85, 0.36, 0.38), sphinxMat, 0, 0.18, 0);
+      addShadowMesh(sphinx, new THREE.BoxGeometry(0.32, 0.14, 0.12), sphinxMat, 0.46, 0.07, -0.11);
+      addShadowMesh(sphinx, new THREE.BoxGeometry(0.32, 0.14, 0.12), sphinxMat, 0.46, 0.07, 0.11);
+      addShadowMesh(sphinx, new THREE.SphereGeometry(0.2, 10, 10), sphinxMat, 0.26, 0.48, 0);
+      root.add(sphinx);
+
+      [[-2.15, 0.85], [0.25, 0.82], [1.65, 0.85], [-1.45, 2.35], [1.15, 2.38]].forEach(([x, z]) => addPalmTree(root, x, z, 0.95));
+      addFloatingClouds(root);
+    }
+
+    const PROCEDURAL_BUILDERS = {
+      kr: buildKoreaDiorama,
+      jp: buildJapanDiorama,
+      fr: buildFranceDiorama,
+      eg: buildEgyptDiorama
+    };
+
+    // GLTFLoader with Box3 Auto-Normalization + Seamless Procedural Fallback
+    function loadCountryDiorama(country) {
+      clearDiorama();
+      const badge = document.getElementById('model-status-badge');
+      badge.textContent = '3D 에셋 확인 중...';
+
+      const modelPath = country.model;
+      const runFallback = () => {
+        clearDiorama();
+        const builder = PROCEDURAL_BUILDERS[country.id] || buildKoreaDiorama;
+        builder(dioramaRoot);
+        badge.textContent = '🎨 기본 3D 디오라마';
+      };
+
+      if (!modelPath || window.location.protocol === 'file:') {
+        runFallback();
+        return;
+      }
+
+      gltfLoader.load(
+        modelPath,
+        (gltf) => {
+          clearDiorama();
+          const model = gltf.scene;
+          model.traverse((node) => {
+            if (node.isMesh) {
+              node.castShadow = true;
+              node.receiveShadow = true;
+            }
+          });
+
+          // Box3 Auto-Normalization (Scale to ~5.2 units & center bottom pivot to y=0)
+          const box = new THREE.Box3().setFromObject(model);
+          const size = box.getSize(new THREE.Vector3());
+          const maxDim = Math.max(size.x, size.y, size.z) || 1;
+          const scale = 5.2 / maxDim;
+          model.scale.setScalar(scale);
+
+          const scaledBox = new THREE.Box3().setFromObject(model);
+          const center = scaledBox.getCenter(new THREE.Vector3());
+          model.position.set(-center.x, -scaledBox.min.y, -center.z);
+
+          dioramaRoot.add(model);
+          addFloatingClouds(dioramaRoot);
+          badge.textContent = '✨ 고품질 .glb 3D';
+        },
+        undefined,
+        () => {
+          runFallback();
+        }
+      );
+    }
+
+    // =========================================================
+    // 4. Camera Mode Switching (Depth 1 <-> Depth 2)
+    // =========================================================
+    function setGlobeMode() {
+      state.mode = 'globe';
+      container.classList.remove('diorama-mode');
+
+      camera.position.set(0, 1.3, 6.4);
+      controls.target.set(0, 0, 0);
+      controls.minDistance = 3.4;
+      controls.maxDistance = 10;
+      controls.maxPolarAngle = Math.PI;
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = 0.45;
+      controls.update();
+
+      document.getElementById('globe-labels').classList.remove('hidden');
+      document.getElementById('globe-fab-group').classList.remove('hidden');
+      document.getElementById('brand-badge').classList.remove('hidden');
+      document.getElementById('back-to-globe-btn').classList.add('hidden');
+      document.getElementById('model-status-badge').classList.add('hidden');
+      document.getElementById('diorama-sheet').classList.add('hidden');
+      document.getElementById('sheet-pill-btn').classList.add('hidden');
+    }
+
+    async function enterCountry(country) {
+      closeCountryModal();
+      state.mode = 'diorama';
+      state.currentCountry = country;
+      container.classList.add('diorama-mode');
+
+      camera.position.set(5.8, 5.4, 6.2);
+      controls.target.set(0, 0.55, 0);
+      controls.minDistance = 4.2;
+      controls.maxDistance = 12.5;
+      controls.maxPolarAngle = Math.PI * 0.47;
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = 0.65;
+      controls.update();
+
+      document.getElementById('globe-labels').classList.add('hidden');
+      document.getElementById('globe-fab-group').classList.add('hidden');
+      document.getElementById('brand-badge').classList.add('hidden');
+      document.getElementById('back-to-globe-btn').classList.remove('hidden');
+      document.getElementById('model-status-badge').classList.remove('hidden');
+
+      loadCountryDiorama(country);
+
+      // Load country chronological events
+      const fallbackCountry = FALLBACK.countries[country.id] || {
+        country_name: country.name,
+        flag: country.flag,
+        era_summary: country.subtitle || '',
+        events: []
+      };
+      const cData = await safeFetchJson(country.data, fallbackCountry);
+      state.countryCache[country.id] = cData;
+
+      renderDioramaSheet(country, cData);
+    }
+
+    function renderDioramaSheet(country, cData) {
+      document.getElementById('sheet-country-title').textContent = `${country.flag} ${country.name} 연대기`;
+      document.getElementById('sheet-country-sub').textContent = cData.era_summary || country.subtitle || '';
+      document.getElementById('pill-label').textContent = `${country.flag} ${country.name} 연대기 펼치기`;
+
+      const listEl = document.getElementById('sheet-event-list');
+      listEl.innerHTML = '';
+
+      (cData.events || []).forEach((ev) => {
+        const btn = document.createElement('button');
+        btn.className = 'event-card-item';
+        btn.innerHTML = `
+          <div class="event-meta">
+            <span class="year-chip">${ev.year || ''}</span>
+            <span class="era-chip">${ev.era || ''}</span>
+          </div>
+          <div class="event-title">${ev.title}</div>
+          <div class="event-summary">${ev.summary || ''}</div>
+        `;
+        btn.addEventListener('click', () => {
+          openCardNews({
+            topicLabel: `${country.flag} ${country.name} · ${ev.year || ''}`,
+            slides: ev.slides || [],
+            jsonPath: country.data
+          });
+        });
+        listEl.appendChild(btn);
+      });
+
+      const sheet = document.getElementById('diorama-sheet');
+      sheet.classList.remove('hidden', 'collapsed');
+      document.getElementById('sheet-pill-btn').classList.add('hidden');
+    }
+
+    // Bottom Sheet Swipe-Down to Collapse / Tap Pill to Restore
+    const sheetEl = document.getElementById('diorama-sheet');
+    const pillEl = document.getElementById('sheet-pill-btn');
+    const handleArea = document.getElementById('sheet-handle-area');
+
+    function collapseSheet() {
+      sheetEl.classList.add('collapsed');
+      pillEl.classList.remove('hidden');
+    }
+
+    function expandSheet() {
+      sheetEl.classList.remove('collapsed');
+      pillEl.classList.add('hidden');
+    }
+
+    document.getElementById('collapse-sheet-btn').addEventListener('click', collapseSheet);
+    pillEl.addEventListener('click', expandSheet);
+
+    let dragStartY = null;
+    handleArea.addEventListener('pointerdown', (e) => {
+      dragStartY = e.clientY;
+      handleArea.setPointerCapture(e.pointerId);
+    });
+    handleArea.addEventListener('pointermove', (e) => {
+      if (dragStartY === null) return;
+      const dy = Math.max(0, e.clientY - dragStartY);
+      sheetEl.style.transition = 'none';
+      sheetEl.style.transform = `translateX(-50%) translateY(${dy}px)`;
+    });
+    handleArea.addEventListener('pointerup', (e) => {
+      if (dragStartY === null) return;
+      const dy = e.clientY - dragStartY;
+      sheetEl.style.transition = '';
+      sheetEl.style.transform = '';
+      dragStartY = null;
+      if (dy > 65) collapseSheet();
+    });
+
+    // =========================================================
+    // 5. Depth 3: Horizontal Swipe Card News Viewer
+    // =========================================================
+    const overlayEl = document.getElementById('cardnews-overlay');
+    const viewportEl = document.getElementById('slides-viewport');
+    const progressEl = document.getElementById('progress-bars');
+    const prevBtn = document.getElementById('prev-slide-btn');
+    const nextBtn = document.getElementById('next-slide-btn');
+
+    function formatNamuText(text = '') {
+      const escaped = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      return escaped
+        .replace(/~~(.*?)~~/g, '<del class="namu-del">$1</del>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    }
+
+    function openCardNews({ topicLabel, slides, jsonPath }) {
+      state.currentSlides = slides;
+      state.currentSlideIdx = 0;
+      state.currentJsonPath = jsonPath;
+
+      document.getElementById('viewer-topic-label').textContent = topicLabel;
+      progressEl.innerHTML = '';
+      viewportEl.innerHTML = '';
+
+      const repo = detectGithubRepo();
+      const rawJsonUrl = repo
+        ? `https://github.com/${repo}/blob/main/${jsonPath}`
+        : jsonPath;
+      const editPrUrl = repo
+        ? `https://github.com/${repo}/edit/main/${jsonPath}`
+        : `https://github.com`;
+
+      slides.forEach((slide, idx) => {
+        const seg = document.createElement('div');
+        seg.className = 'progress-seg' + (idx === 0 ? ' active' : '');
+        progressEl.appendChild(seg);
+
+        const isCinematic = slide.style !== 'illustration';
+        const styleLabel = isCinematic ? '🎬 고증 시네마틱' : '🎨 스토리 일러스트';
+        const styleClass = isCinematic ? 'cinematic' : 'illustration';
+        const isLast = idx === slides.length - 1;
+
+        const visualHtml = slide.image
+          ? `<img src="${slide.image}" alt="${slide.headline || ''}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+             <div class="visual-placeholder ${styleClass}" style="display:none;">
+               <span class="placeholder-emoji">${isCinematic ? '🎬' : '🎨'}</span>
+               <div class="placeholder-caption">${slide.image_prompt || slide.headline}</div>
+             </div>`
+          : `<div class="visual-placeholder ${styleClass}">
+               <span class="placeholder-emoji">${isCinematic ? '🎬' : '🎨'}</span>
+               <div class="placeholder-caption">AI 자동화 실행 시 이 장면의 ${isCinematic ? '고증 시네마틱' : '스토리 일러스트'} 이미지가 자동 생성됩니다.</div>
+             </div>`;
+
+        const card = document.createElement('article');
+        card.className = 'news-slide';
+        card.innerHTML = `
+          <div class="slide-visual">
+            <span class="style-pill ${styleClass}">${styleLabel}</span>
+            ${visualHtml}
+          </div>
+          <div class="slide-content">
+            <div class="slide-badge-row">
+              <span class="slide-badge">${slide.badge || `장면 ${idx + 1}`}</span>
+              <span class="slide-num">${idx + 1} / ${slides.length}</span>
+            </div>
+            <h3 class="slide-headline">${slide.headline || ''}</h3>
+            <p class="slide-body">${formatNamuText(slide.body || '')}</p>
+            ${slide.tmi ? `<div class="tmi-box"><strong>💡 여담 / TMI:</strong> ${formatNamuText(slide.tmi)}</div>` : ''}
+            ${isLast ? `
+              <div class="wiki-actions">
+                <a class="wiki-btn json" href="${rawJsonUrl}" target="_blank" rel="noopener">📄 GitHub JSON</a>
+                <a class="wiki-btn pr" href="${editPrUrl}" target="_blank" rel="noopener">✏️ 위키 수정 (PR)</a>
+              </div>
+            ` : ''}
+          </div>
+        `;
+        viewportEl.appendChild(card);
+      });
+
+      overlayEl.classList.remove('hidden');
+      viewportEl.scrollTo({ left: 0, behavior: 'instant' });
+      updateSlideNav(0);
+    }
+
+    function updateSlideNav(index) {
+      state.currentSlideIdx = index;
+      const segs = progressEl.querySelectorAll('.progress-seg');
+      segs.forEach((el, i) => el.classList.toggle('active', i <= index));
+      prevBtn.disabled = index <= 0;
+      nextBtn.disabled = index >= state.currentSlides.length - 1;
+    }
+
+    viewportEl.addEventListener('scroll', () => {
+      const w = viewportEl.clientWidth || 1;
+      const idx = Math.round(viewportEl.scrollLeft / w);
+      if (idx !== state.currentSlideIdx && idx >= 0 && idx < state.currentSlides.length) {
+        updateSlideNav(idx);
+      }
+    });
+
+    prevBtn.addEventListener('click', () => {
+      const target = Math.max(0, state.currentSlideIdx - 1);
+      viewportEl.scrollTo({ left: target * viewportEl.clientWidth, behavior: 'smooth' });
+    });
+    nextBtn.addEventListener('click', () => {
+      const target = Math.min(state.currentSlides.length - 1, state.currentSlideIdx + 1);
+      viewportEl.scrollTo({ left: target * viewportEl.clientWidth, behavior: 'smooth' });
+    });
+
+    document.getElementById('close-cardnews-btn').addEventListener('click', () => {
+      overlayEl.classList.add('hidden');
+    });
+
+    // =========================================================
+    // 6. Modals & Event Bindings
+    // =========================================================
+    const countryBackdrop = document.getElementById('country-modal-backdrop');
+    function openCountryModal() { countryBackdrop.classList.remove('hidden'); }
+    function closeCountryModal() { countryBackdrop.classList.add('hidden'); }
+
+    function renderCountryModalList() {
+      const list = document.getElementById('country-modal-list');
+      list.innerHTML = '';
+      (state.manifest.countries || []).forEach((c) => {
+        const btn = document.createElement('button');
+        btn.className = 'country-item';
+        btn.innerHTML = `
+          <div class="country-item-left">
+            <span class="country-flag">${c.flag}</span>
+            <div>
+              <span class="country-name">${c.name}</span>
+              <span class="country-sub">${c.subtitle || ''}</span>
+            </div>
+          </div>
+          <span style="color:#60a5fa; font-weight:700;">입장 →</span>
+        `;
+        btn.addEventListener('click', () => enterCountry(c));
+        list.appendChild(btn);
+      });
+    }
+
+    document.getElementById('country-picker-btn').addEventListener('click', openCountryModal);
+    document.getElementById('close-country-modal').addEventListener('click', closeCountryModal);
+    countryBackdrop.addEventListener('click', (e) => {
+      if (e.target === countryBackdrop) closeCountryModal();
+    });
+
+    document.getElementById('today-history-btn').addEventListener('click', () => {
+      const td = state.todayData || FALLBACK.today;
+      openCardNews({
+        topicLabel: `📅 ${td.date || '오늘'} (${td.year || ''}년) · ${td.title || '오늘의 역사'}`,
+        slides: td.slides || [],
+        jsonPath: state.manifest.today_feed || 'data/today.json'
+      });
+    });
+
+    document.getElementById('back-to-globe-btn').addEventListener('click', setGlobeMode);
+
+    // =========================================================
+    // 7. Render Loop & Resize
+    // =========================================================
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      controls.update();
+
+      if (state.mode === 'globe') {
+        cloudMesh.rotation.y = t * 0.015;
+        renderer.render(globeScene, camera);
+        updateGlobePins();
+      } else {
+        animCallbacks.forEach((fn) => fn(t));
+        renderer.render(dioramaScene, camera);
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    setGlobeMode();
+    initData();
+    animate();
+  </script>
+</body>
+</html>

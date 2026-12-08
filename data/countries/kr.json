@@ -1,0 +1,106 @@
+{
+  "country_id": "kr",
+  "country_name": "대한민국",
+  "flag": "🇰🇷",
+  "era_summary": "고조선부터 현대 IT 강국까지, 5천 년의 반전 드라마",
+  "events": [
+    {
+      "id": "kr-1443",
+      "year": "1443년",
+      "era": "조선 전기",
+      "title": "세종대왕, '어린 백성'을 위한 극비 프로젝트 완성",
+      "summary": "신하들 몰래 진행하다시피 한 훈민정음 창제와 최만리의 맹렬한 반대상소 사건.",
+      "slides": [
+        {
+          "slide_no": 1,
+          "badge": "도입",
+          "headline": "백성이 글 몰라서 억울하면 안 되잖아?",
+          "body": "조선 초기, 글을 읽고 쓰려면 수천 자나 되는 한자를 외워야 했습니다. 먹고살기도 바쁜 백성들에게 한자는 말 그대로 넘사벽이었죠. 결국 세종대왕이 직접 팔을 걷어붙이고 ~~워라밸을 완전히 포기한 채~~ 누구나 며칠 만에 배울 수 있는 새 문자를 만들기 시작합니다.",
+          "tmi": "세종대왕은 훈민정음 창제 무렵 눈병과 당뇨 합병증으로 시력이 극도로 나빠진 상태였습니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "King Sejong working late at night by candlelight in Gyeongbokgung palace with Korean calligraphy brushes and scrolls, historical cinematic film still, realistic Joseon dynasty costume, dramatic lighting, no text"
+        },
+        {
+          "slide_no": 2,
+          "badge": "전개",
+          "headline": "발음 기관을 그대로 본뜬 공학적 설계",
+          "body": "훈민정음의 가장 소름 돋는 포인트는 과학성입니다. 자음 'ㄱ, ㄴ, ㅁ, ㅅ, ㅇ'은 소리를 낼 때 혀와 입술, 목구멍의 모양을 그대로 본떠 만들었습니다. 여기에 획을 하나씩 더하면 거센소리가 되는 직관적인 모듈 구조였죠. ~~15세기에 이미 UI/UX 설계 만렙을 찍으신 겁니다.~~",
+          "tmi": "언어학계에서는 제작자·제작 연도·제작 원리가 모두 문서(해례본)로 남아있는 유일한 문자로 꼽습니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Charming diagram-free editorial illustration of traditional Korean hanji paper, ink brush, and glowing geometric wooden blocks on a scholar desk, warm storybook editorial illustration, soft lighting, no text"
+        },
+        {
+          "slide_no": 3,
+          "badge": "클라이맥스",
+          "headline": "최만리의 반대상소, 그리고 세종의 사이다 반박",
+          "body": "1444년 집현전 부제학 최만리가 '중화 문명을 버리고 오랑캐가 되려 하느냐'며 거세게 반대 상소를 올립니다. 평소 온화하던 세종대왕도 이때만큼은 제대로 분노해 '너희가 운서(음운학)를 알기나 하느냐!'며 정면으로 논파해 버립니다.",
+          "tmi": "그럼에도 세종은 최만리를 죽이거나 유배 보내지 않고 하루 의금부에 가뒀다가 바로 풀어줬습니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "Dramatic royal court debate inside Geunjeongjeon Hall of Gyeongbokgung Palace, Joseon officials kneeling before the throne, historical cinematic film still, realistic period costume, no text"
+        },
+        {
+          "slide_no": 4,
+          "badge": "여담",
+          "headline": "암클이라 무시받다 세계 최고 문자가 되기까지",
+          "body": "반포 직후 양반들은 '아녀자나 쓰는 쉬운 글(암클)'이라며 은근히 무시했습니다. ~~정작 자기들도 집에서 편지 쓸 땐 한글이 편해서 몰래 썼다고 합니다.~~ 그렇게 백성들의 삶 속에서 살아남은 한글은 오늘날 디지털 키보드 입력 속도 최강자로 거듭났습니다.",
+          "tmi": "훈민정음 해례본은 1940년 안동에서 기적적으로 발견되어 유네스코 세계기록유산에 등재되었습니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Peaceful Joseon village marketplace with people smiling and reading paper books under cherry blossom trees, warm storybook editorial illustration, soft lighting, no text"
+        }
+      ]
+    },
+    {
+      "id": "kr-1592",
+      "year": "1592년",
+      "era": "임진왜란",
+      "title": "학익진으로 바다를 뒤집은 한산도 대첩",
+      "summary": "좁은 견내량에서 넓은 한산도 앞바다로 적을 유인해 판을 엎어버린 이순신의 마스터클래스.",
+      "slides": [
+        {
+          "slide_no": 1,
+          "badge": "도입",
+          "headline": "육지가 무너지던 절체절명의 순간",
+          "body": "임진왜란 개전 두 달 만에 한양과 평양이 연달아 함락됩니다. 일본군은 보급로를 확보하기 위해 정예 수군 70여 척을 이끌고 남해로 밀고 내려왔습니다. 만약 바다까지 뚫렸다면 조선의 운명은 그 자리에서 끝날 뻔했습니다.",
+          "tmi": "일본 수군 지휘관 와키자카 야스하루는 원래 육전에서도 손꼽히는 맹장이었습니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "Fleet of 16th century Korean Panokseon warships sailing through misty dark blue southern sea at dawn, historical cinematic film still, dramatic lighting, no text"
+        },
+        {
+          "slide_no": 2,
+          "badge": "전개",
+          "headline": "좁은 골목 말고 넓은 운동장으로 나와라",
+          "body": "이순신 장군은 일본 함대가 좁고 암초가 많은 견내량에 정박한 것을 보고 무리하게 돌격하지 않았습니다. 대신 판옥선 몇 척만 보내 살짝 약 올린 뒤 뒤돌아 도망치는 척 유인했죠. ~~게임으로 치면 완벽한 카이팅 낚시입니다.~~",
+          "tmi": "와키자카는 앞서 육지 용인 전투에서 대승을 거둔 직후라 자신감이 하늘을 찌르고 있었습니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Aerial storybook map-style illustration of wooden ships weaving between lush green Korean islands and swirling blue currents, warm editorial illustration, soft lighting, no text"
+        },
+        {
+          "slide_no": 3,
+          "badge": "결정적 장면",
+          "headline": "학이 날개를 펼치듯, 전설의 학익진 발동",
+          "body": "넓은 한산도 앞바다에 적선이 전부 들어온 순간, 도망치던 조선 함대가 일제히 뱃머리를 돌려 반원형 포위망(학익진)을 펼쳤습니다. 접근전 특화인 일본 배들이 다가오기도 전에 판옥선의 압도적인 화포 화력이 사방에서 쏟아졌습니다.",
+          "tmi": "이 전투에서 일본군 함대 73척 중 59척이 격침되거나 나포되었고, 조선 수군은 단 1척도 잃지 않았습니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "Joseon turtle ship and panokseon fleet firing cannons in wide crescent formation across dramatic ocean waves with smoke, historical cinematic film still, no text"
+        },
+        {
+          "slide_no": 4,
+          "badge": "후일담",
+          "headline": "와키자카의 13일 미역 다이어트(?)",
+          "body": "간신히 목숨만 건진 와키자카는 무인도(김해도)로 도망쳐 무려 13일 동안 미역만 뜯어먹으며 버티다 구조되었다는 기록이 남았습니다. 한산도 대첩 이후 제해권이 완전히 조선으로 넘어가면서 전쟁의 흐름이 뒤바뀌었습니다.",
+          "tmi": "오늘날 한산도 대첩은 살라미스·칼레·트라팔가 해전과 함께 세계 4대 해전 중 하나로 자주 거론됩니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Calm golden sunset over Hansando Island sea with peaceful wooden boat silhouettes and seagulls flying overhead, warm storybook editorial illustration, no text"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "country_id": "fr",
+  "country_name": "프랑스",
+  "flag": "🇫🇷",
+  "era_summary": "시민혁명의 불꽃부터 예술과 낭만의 수도 파리까지",
+  "events": [
+    {
+      "id": "fr-1789",
+      "year": "1789년",
+      "era": "프랑스 대혁명",
+      "title": "빵값 폭등이 왕정을 날려버린 바스티유 습격",
+      "summary": "단 7명의 죄수만 갇혀 있던 요새가 어떻게 근대 민주주의의 상징이 되었을까.",
+      "slides": [
+        {
+          "slide_no": 1,
+          "badge": "도입",
+          "headline": "월급의 80%가 빵값으로 사라지던 1789년",
+          "body": "미국 독립전쟁 지원으로 나랏돈은 바닥났고, 이상기후로 밀 농사까지 망하면서 파리 시민들은 굶주림에 시달렸습니다. 반면 세금은 귀족과 성직자가 아닌 평민(제3신분)만 독박 쓰고 있었죠. 분노 게이지가 이미 폭발 직전이었습니다.",
+          "tmi": "마리 앙투아네트가 '빵이 없으면 케이크를 먹으라'고 했다는 말은 사실 혁명기 악성 루머(가짜뉴스)로 밝혀졌습니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "Crowded 1789 cobblestone streets of Paris with angry citizens gathered outside a bakery at dusk, historical cinematic film still, realistic 18th century French clothing, no text"
+        },
+        {
+          "slide_no": 2,
+          "badge": "전개",
+          "headline": "화약을 찾아 바스티유 감옥으로!",
+          "body": "7월 14일, 국왕 군대가 파리를 진압하러 온다는 소문이 돌자 시민들은 무기를 챙긴 뒤 화약을 얻기 위해 절대왕정의 상징인 바스티유 요새로 몰려갔습니다. ~~사실 정치범을 구출하러 간 게 아니라 화약 창고를 털러 간 게 1차 목적이었습니다.~~",
+          "tmi": "막상 문을 열고 들어가 보니 갇혀 있던 죄수는 위조지폐범 등 단 7명뿐이었습니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "Storming of the Bastille fortress in Paris on July 14 1789 with dramatic smoke and tricolor flags rising, historical cinematic film still, dramatic lighting, no text"
+        },
+        {
+          "slide_no": 3,
+          "badge": "결정적 장면",
+          "headline": "국왕: '반란인가?' 신하: '아닙니다, 혁명입니다'",
+          "body": "바스티유가 함락되었다는 보고를 받은 루이 16세가 '반란이냐(C'est une révolte)?'라고 묻자, 리앙쿠르 공작이 역사상 가장 유명한 대답을 남깁니다. '아닙니다 폐하, 혁명입니다(Non, Sire, c'est une révolution).' 그리고 한 달 뒤 '인간과 시민의 권리 선언'이 발표됩니다.",
+          "tmi": "루이 16세는 7월 14일 일기장에 사냥 성과가 없었다는 뜻으로 딱 한 단어 'Rien(아무 일도 없음)'이라고 적었습니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "18th century French king writing a tiny single word in a lavish leather diary inside Versailles Palace while storm clouds gather outside, warm storybook editorial illustration, no text"
+        },
+        {
+          "slide_no": 4,
+          "badge": "여담",
+          "headline": "바스티유 돌멩이로 만든 기념품과 센강의 다리",
+          "body": "시민들은 바스티유 요새를 벽돌 하나 남기지 않고 뜯어냈습니다. 이 돌들은 미니어처 기념품으로 팔리기도 했고, 지금도 파리 센강에 놓인 '콩코르드 다리' 상판에 깔려 시민들이 매일 밟고 지나다니고 있습니다.",
+          "tmi": "7월 14일은 지금도 프랑스 최대 국경일(혁명기념일)로 샹젤리제 퍼레이드와 에펠탑 불꽃놀이가 열립니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Festive modern Paris evening along the Seine River with fireworks blooming over stone bridges and cheerful people strolling, warm storybook editorial illustration, no text"
+        }
+      ]
+    },
+    {
+      "id": "fr-1889",
+      "year": "1889년",
+      "era": "벨 에포크",
+      "title": "'흉물 철탑' 소리 듣던 에펠탑이 살아남은 사연",
+      "summary": "20년 뒤 철거 예정이었던 임시 구조물이 파리의 영원한 심장이 되기까지.",
+      "slides": [
+        {
+          "slide_no": 1,
+          "badge": "도입",
+          "headline": "파리 예술가 300명의 '결사 반대' 성명서",
+          "body": "1889년 파리 만국박람회를 앞두고 300m 높이의 거대한 철탑 공사가 시작되자, 모파상·뒤마 등 당대 최고 예술가들이 '우아한 파리 하늘을 망치는 흉측한 공장 굴뚝'이라며 집단 반발했습니다. ~~지금 기준으로는 에펠탑 안티 클럽 1기였던 셈입니다.~~",
+          "tmi": "소설가 모파상은 에펠탑이 너무 싫다면서도 정작 매일 에펠탑 레스토랑에서 밥을 먹었습니다. 이유가 '파리에서 에펠탑이 안 보이는 유일한 곳이 탑 안이라서'였다고 하네요.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "19th century French writer dining happily inside an iron tower restaurant overlooking romantic Paris rooftops, warm storybook editorial illustration, soft lighting, no text"
+        },
+        {
+          "slide_no": 2,
+          "badge": "전개",
+          "headline": "18,038개의 철강 부품으로 쌓아 올린 레고",
+          "body": "건축가 귀스타브 에펠은 250만 개의 리벳으로 모든 부품을 밀리미터 단위로 정밀 조립했습니다. 단 2년 2개월 만에 세계 최고 높이(당시 기자 대피라미드의 2배!) 건축물을 사망 사고 단 한 건 없이 완공해 버립니다.",
+          "tmi": "에펠탑은 여름철 열팽창 때문에 겨울보다 키가 최대 15cm까지 더 커집니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "1889 construction of the Eiffel Tower rising above 19th century Paris Expo grounds in golden sunlight, historical cinematic film still, realistic period attire, no text"
+        },
+        {
+          "slide_no": 3,
+          "badge": "결정적 장면",
+          "headline": "철거 위기를 구해낸 뜻밖의 한 수: 무선 안테나",
+          "body": "원래 에펠탑의 수명은 딱 20년이었습니다. 1909년 철거 시한이 다가오자 에펠은 탑 꼭대기에 기상 관측소와 군용 무선 통신 안테나를 달아 '이거 없으면 통신 끊겨요!' 전략을 펼칩니다. 실제로 1차 세계대전에서 독일군 암호 감청에 대활약하며 철거 계획은 영구 백지화됩니다.",
+          "tmi": "에펠은 탑 최상층에 자기만의 비밀 아파트를 만들어 두고 토머스 에디슨 같은 유명 인사만 초대했습니다.",
+          "style": "cinematic",
+          "image": "",
+          "image_prompt": "Top of the Eiffel Tower in early 1900s with vintage radio telegraph antennas sparkling against a twilight Parisian sky, historical cinematic film still, no text"
+        },
+        {
+          "slide_no": 4,
+          "badge": "여담",
+          "headline": "7년마다 페인트 60톤을 새로 바르는 철의 귀부인",
+          "body": "녹스는 걸 막기 위해 지금도 7년마다 붓으로 일일이 페인트 60톤을 칠합니다. 아래쪽은 진하게, 꼭대기로 갈수록 밝은 톤으로 칠해 하늘과 자연스럽게 이어지게 보이도록 착시 효과까지 계산되어 있죠.",
+          "tmi": "에펠탑은 밤에 반짝이는 조명 연출 자체에 저작권이 걸려 있어 상업적 야간 촬영 시 별도 허가가 필요합니다.",
+          "style": "illustration",
+          "image": "",
+          "image_prompt": "Magical pastel blue sky behind the Eiffel Tower and cruising Bateaux Mouches boat on the Seine River, warm storybook editorial illustration, soft lighting, no text"
+        }
+      ]
+    }
+  ]
+}
