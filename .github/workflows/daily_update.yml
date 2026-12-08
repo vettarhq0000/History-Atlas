@@ -1,0 +1,45 @@
+name: Daily History CardNews Auto-Update
+
+on:
+  schedule:
+    - cron: '10 15 * * *' # 매일 한국시간 00:10 (UTC 15:10)
+  workflow_dispatch:
+    inputs:
+      custom_topic:
+        description: '직접 생성할 역사 사건명 (비워두면 오늘의 역사 자동 선택)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  update-cardnews:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate Today History JSON & AI Images
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CUSTOM_TOPIC: ${{ github.event.inputs.custom_topic }}
+        run: python scripts/generate_daily.py
+
+      - name: Commit and push updates
+        run: |
+          git config user.name "HistoryAtlas Bot"
+          git config user.email "bot@history-atlas.local"
+          git add data/today.json assets/cards/
+          git diff --staged --quiet || git commit -m "chore: update daily history card news"
+          git push
